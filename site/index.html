@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burn Blocks — Go libraries and a CLI for usage and credits</title>
+<meta name="description" content="Burn Blocks is the shared home for the read-only Kimi Code, OpenRouter and DeepSeek engines behind Kimiburn, RouteBurn and DashBurn: usage, credits and estimated runway, with a burnblocks CLI.">
+<link rel="canonical" href="https://acevedomiguel.github.io/burnblocks/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Burn Blocks — shared Go libraries and a CLI for usage, credits and runway">
+<meta property="og:description" content="The shared, read-only Go engines for Kimi Code, OpenRouter and DeepSeek usage, credits and estimated runway.">
+<meta property="og:url" content="https://acevedomiguel.github.io/burnblocks/">
+<meta property="og:image" content="https://acevedomiguel.github.io/burnblocks/assets/images/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0e11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self'; worker-src 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true">╭─╮</span> burnblocks</a>
+    <ul class="nav-links">
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#cli">CLI</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://github.com/acevedomiguel/burnblocks">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <h1 id="hero-title">One home for the usage engines behind the <span class="accent-warm">burn</span> tools.</h1>
+    <p class="lede">Burn Blocks is shared, read-only Go libraries and a CLI for Kimi Code,
+    OpenRouter and DeepSeek usage, credits and estimated runway. Kimiburn, RouteBurn and
+    DashBurn keep their terminal UI and import these packages for everything else.</p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="#install">Install the CLI</a>
+      <a class="button button-secondary" href="https://github.com/acevedomiguel/burnblocks">View on GitHub</a>
+    </p>
+    <p class="hero-try">Burn Blocks only reads data: no inference requests, no purchases, and it never
+    creates, rotates, or revokes a credential.</p>
+  </section>
+
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title" class="visually-hidden">Command line preview</h2>
+    <figure class="terminal-figure">
+      <div class="terminal-window">
+        <div class="terminal-bar" aria-hidden="true">
+          <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+          <span class="terminal-title">burnblocks kimi &amp;&amp; burnblocks openrouter</span>
+        </div>
+        <picture>
+          <source srcset="assets/images/terminal-demo.avif" type="image/avif">
+          <source srcset="assets/images/terminal-demo.webp" type="image/webp">
+          <img src="assets/images/terminal-demo.png" width="1308" height="1364"
+               alt="Two burnblocks reports in a terminal: the Kimi Code report lists the 5-hour quota with 25% used, its reset, and a three-hour runway, and marks the 7-day, monthly total and monthly code quotas as not reported; the OpenRouter report lists $87.50 remaining of $100.00 purchased, $3.00 spent over the last 30 days, and an 875-day runway.">
+        </picture>
+      </div>
+      <figcaption>Synthetic example data, no real account figures.</figcaption>
+    </figure>
+  </section>
+
+  <section id="packages" aria-labelledby="packages-title">
+    <h2 id="packages-title">Packages</h2>
+    <ul class="feature-grid">
+      <li>
+        <h3><a href="https://github.com/acevedomiguel/burnblocks/tree/main/openrouter">openrouter</a></h3>
+        <p>OpenRouter credits, key limits, spend analytics, and credit runway. Reports US dollars.</p>
+      </li>
+      <li>
+        <h3><a href="https://github.com/acevedomiguel/burnblocks/tree/main/kimi">kimi</a></h3>
+        <p>Kimi Code membership quotas and runway. Reports ratios.</p>
+      </li>
+      <li>
+        <h3><a href="https://github.com/acevedomiguel/burnblocks/tree/main/deepseek">deepseek</a></h3>
+        <p>DeepSeek account balance, per currency. There is no runway for this provider.</p>
+      </li>
+    </ul>
+    <p>All three are libraries only. Callers supply credentials, HTTP clients, clocks, and any prior
+    state explicitly. The packages never read the environment, keyring, or a cache implicitly, and
+    never write to stdout or stderr.</p>
+  </section>
+
+  <section id="cli" aria-labelledby="cli-title">
+    <h2 id="cli-title">The burnblocks CLI</h2>
+    <p>Each subcommand performs one read-only check and prints a concise text report:</p>
+    <div class="command">
+      <pre tabindex="0"><code>burnblocks kimi
+burnblocks openrouter</code></pre>
+    </div>
+    <p><code>--json</code> prints the provider's own versioned document instead: schema 1 for Kimi,
+    schema 2 for OpenRouter. Neither form starts a terminal UI; JSON goes to stdout and diagnostics
+    go to stderr.</p>
+    <div class="command">
+      <pre tabindex="0"><code>burnblocks kimi --json
+burnblocks openrouter --json
+burnblocks kimi --no-cache    # run without reading or writing the local cache</code></pre>
+    </div>
+    <p>Each provider keeps its own schema and its own unit. Kimi reports ratios and OpenRouter
+    reports US dollars, so the two are never totalled together.</p>
+    <p>DeepSeek is a library without a subcommand yet.</p>
+  </section>
+
+  <section id="runway" aria-labelledby="runway-title">
+    <h2 id="runway-title">Where the runway comes from</h2>
+    <p>Runway answers "at the current burn rate, when does this run out?" It is calculated on your
+    machine from the readings the provider returned, not supplied by the provider, and it is an
+    <strong>estimate, not a guarantee</strong>. A provider that reports no absolute amounts can only
+    support a ratio-based estimate, and a missing value is labelled rather than invented.</p>
+  </section>
+
+  <section id="consumers" aria-labelledby="consumers-title">
+    <h2 id="consumers-title">Built on Burn Blocks</h2>
+    <p><a href="https://acevedomiguel.github.io/kimiburn/">Kimiburn</a> monitors Kimi Code membership
+    quotas in the terminal. <a href="https://acevedomiguel.github.io/routeburn/">RouteBurn</a> does the
+    same for OpenRouter credits. <a href="https://acevedomiguel.github.io/dashburn/">DashBurn</a> puts
+    both providers side by side on one screen. Each keeps its own UI and imports these packages for
+    the provider logic.</p>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <h2 id="install-title">Installation</h2>
+
+    <h3>Homebrew (macOS and Linux)</h3>
+    <div class="command">
+      <pre tabindex="0"><code>brew tap acevedomiguel/burnblocks
+brew install --cask burnblocks
+burnblocks --version</code></pre>
+    </div>
+    <p>The cask installs a prebuilt binary. The tap is a third-party tap, so Homebrew asks you to
+    trust it once with <code>brew trust --tap acevedomiguel/burnblocks</code>.</p>
+
+    <h3>Go, for the command</h3>
+    <div class="command">
+      <pre tabindex="0"><code>go install github.com/acevedomiguel/burnblocks/cmd/burnblocks@latest</code></pre>
+    </div>
+
+    <h3>Go, for the libraries</h3>
+    <div class="command">
+      <pre tabindex="0"><code>go get github.com/acevedomiguel/burnblocks/kimi
+go get github.com/acevedomiguel/burnblocks/openrouter
+go get github.com/acevedomiguel/burnblocks/deepseek</code></pre>
+    </div>
+
+    <h3>Prebuilt binaries</h3>
+    <p>Every release publishes Linux, macOS, and Windows archives plus a <code>checksums.txt</code>
+    on the <a href="https://github.com/acevedomiguel/burnblocks/releases/latest">GitHub Releases page</a>.
+    Verify a download with <code>sha256sum -c checksums.txt --ignore-missing</code>.</p>
+
+    <h3>From source</h3>
+    <div class="command">
+      <pre tabindex="0"><code>git clone https://github.com/acevedomiguel/burnblocks.git
+cd burnblocks
+make build
+./burnblocks --version</code></pre>
+    </div>
+  </section>
+
+  <section id="security" aria-labelledby="security-title">
+    <h2 id="security-title">Security and privacy</h2>
+    <ul class="feature-list">
+      <li>This website is static. It never sees, requests, or transmits your tokens or account data.</li>
+      <li>Burn Blocks is read-only. It sends no inference requests, makes no purchases, and never creates, rotates, or revokes a credential.</li>
+      <li>The libraries take credentials as arguments. They do not read the environment, the keyring, or a cache on their own.</li>
+      <li>Report a vulnerability through the process in <a href="https://github.com/acevedomiguel/burnblocks/blob/main/SECURITY.md">SECURITY.md</a>.</li>
+    </ul>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">FAQ</h2>
+
+    <h3>Is Burn Blocks an application?</h3>
+    <p>No. It is a Go module: three provider packages plus a small CLI. For a terminal UI, use
+    Kimiburn, RouteBurn, or DashBurn, which are built on it.</p>
+
+    <h3>Why are the Kimi and OpenRouter numbers never added together?</h3>
+    <p>They are different units. Kimi reports ratios of a quota; OpenRouter reports US dollars of a
+    credit balance. Combining them would produce a number that means nothing.</p>
+
+    <h3>Does DeepSeek have a CLI subcommand?</h3>
+    <p>Not yet. The <code>deepseek</code> package exposes the read-only balance boundary and its own
+    schema-1 JSON, and a subcommand is a separate follow-up.</p>
+
+    <h3>Does DeepSeek have a runway?</h3>
+    <p>No. Only the account balance, per currency. Runway needs a spend history the balance alone does
+    not provide.</p>
+
+    <h3>Can I embed the libraries?</h3>
+    <p>Yes. That is the point. Supply your own credentials, HTTP client, clock, and prior state, and
+    the package handles the provider protocol, the snapshot, and the JSON schema.</p>
+  </section>
+
+  <section id="contribute" aria-labelledby="contribute-title">
+    <h2 id="contribute-title">Open source and contributing</h2>
+    <p>Burn Blocks is open source under the
+    <a href="https://github.com/acevedomiguel/burnblocks/blob/main/LICENSE">MIT license</a>.
+    Read <a href="https://github.com/acevedomiguel/burnblocks/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>
+    before opening a pull request, and browse the
+    <a href="https://github.com/acevedomiguel/burnblocks/issues">issue tracker</a>. Release notes live
+    on the <a href="https://github.com/acevedomiguel/burnblocks/releases">releases page</a>.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p><strong>burnblocks</strong> ·
+    <a href="https://github.com/acevedomiguel/burnblocks">GitHub</a> ·
+    <a href="https://github.com/acevedomiguel/burnblocks/blob/main/LICENSE">MIT license</a>
+  </p>
+  <p>An independent open-source project. Not affiliated with Kimi, Moonshot AI, OpenRouter, or DeepSeek.</p>
+</footer>
+
+</body>
+</html>
