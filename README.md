@@ -125,6 +125,17 @@ Each subcommand performs one read-only check. By default it prints a concise
 text report; `--json` prints the provider's versioned document instead — schema 1
 for Kimi, schema 2 for OpenRouter — and neither starts a terminal UI.
 
+`burnblocks demo` prints both reports on synthetic data, so it works before any
+credential is configured and never touches a configuration file, a cache, or the
+network. It is the source of the screenshot above and of the project site's
+preview.
+
+```console
+$ burnblocks demo
+Kimi Code — https://api.kimi.com/coding/v1
+...
+```
+
 ```console
 $ burnblocks kimi
 Kimi Code — https://api.kimi.com/coding/v1
