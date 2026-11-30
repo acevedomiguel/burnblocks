@@ -1,0 +1,29 @@
+internal/kimi/wire/client.go
+  s_673e8e734bd1fd::t_59369ef4a2ce9f 245
+internal/kimi/wire/client_test.go
+  s_673e8e734bd1fd::t_1ef732a48792b5 170
+internal/deepseek/wire/client_test.go
+  s_673e8e734bd1fd::t_9fd01b12211a29 50-52
+internal/openrouter/wire/client.go
+  s_673e8e734bd1fd::t_89d74f6122e2be 69,87
+openrouter/fetch_test.go
+  s_673e8e734bd1fd::t_7efb527452d3f2 58
+internal/openrouter/wire/client_test.go
+  s_673e8e734bd1fd::t_7b0ad5499e3f42 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c35d995ddef1143237198bbe0e7db3111eec4d45",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
