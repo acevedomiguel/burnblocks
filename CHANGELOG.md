@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/acevedomiguel/burnblocks/compare/v1.10.1...v1.11.0) (2026-11-30)
+
+### Features
+
+* migrate credential and config storage to generic names ([67f9cad](https://github.com/acevedomiguel/burnblocks/commit/67f9cad031fde191b3551fd24278f61a095ba271))
+
 ## [1.10.1](https://github.com/acevedomiguel/burnblocks/compare/v1.10.0...v1.10.1) (2026-11-30)
 
 ### Bug Fixes
