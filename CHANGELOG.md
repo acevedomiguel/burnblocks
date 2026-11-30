@@ -1,3 +1,9 @@
+## [1.10.0](https://github.com/acevedomiguel/burnblocks/compare/v1.9.0...v1.10.0) (2026-11-30)
+
+### Features
+
+* read generic credential and config variables ([9bcf614](https://github.com/acevedomiguel/burnblocks/commit/9bcf6140b838fb1b9907b4d2251ebd4ae04e8ec0))
+
 ## [1.9.0](https://github.com/acevedomiguel/burnblocks/compare/v1.8.0...v1.9.0) (2026-11-30)
 
 ### Features
