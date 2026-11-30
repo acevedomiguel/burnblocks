@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/acevedomiguel/burnblocks/compare/v1.8.0...v1.9.0) (2026-11-30)
+
+### Features
+
+* add a burnblocks demo command on synthetic data ([4797b08](https://github.com/acevedomiguel/burnblocks/commit/4797b08074e0230d20db5ff732d523989229932e))
+
 ## [1.8.0](https://github.com/acevedomiguel/burnblocks/compare/v1.7.1...v1.8.0) (2026-11-27)
 
 ### Features
