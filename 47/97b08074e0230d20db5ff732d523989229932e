@@ -1,0 +1,44 @@
+internal/demo/demo.go
+  s_673e8e734bd1fd::t_12a333fc68428e 1-91
+assets-src/README.md
+  s_673e8e734bd1fd::t_d4a8544c0bff8d 7-9,13-25
+cmd/burnblocks/example_test.go
+  s_673e8e734bd1fd::t_99d453a22371b9 31-32,34,58,70-71
+  s_673e8e734bd1fd::t_492f3cae4ad652 9,72
+cmd/burnblocks/demo_test.go
+  s_673e8e734bd1fd::t_1574cb8ac4551c 1-79
+README.md
+  s_673e8e734bd1fd::t_27fb534488a8e8 128-138
+cmd/burnblocks/demo.go
+  s_673e8e734bd1fd::t_a6f04e6fdd11ea 1-82
+internal/demo/demo_test.go
+  s_673e8e734bd1fd::t_287b8c513f6c80 1-86
+  s_673e8e734bd1fd::t_07ee5de8a38c2b 87-88
+cmd/burnblocks/kimi_test.go
+  s_673e8e734bd1fd::t_e4b70701dad7e8 59-60,62
+  s_673e8e734bd1fd::t_04a300427a61c3 13
+cmd/burnblocks/main.go
+  s_673e8e734bd1fd::t_420e69f728e915 38,50-52,82-83
+assets-src/terminal-demo.tape
+  s_673e8e734bd1fd::t_1d87b4b33bcdac 1-21
+site/index.html
+  s_673e8e734bd1fd::t_e29ceb55bb6673 50-51,62,67,71,101-102
+tests/site/site.spec.mjs
+  s_673e8e734bd1fd::t_4db0c01ef0cf8a 115-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4797b08074e0230d20db5ff732d523989229932e",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
