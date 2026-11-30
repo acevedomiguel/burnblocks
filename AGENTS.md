@@ -109,6 +109,13 @@ or other UI dependency belongs in this module.
 - `semantic-release` derives the version from Conventional Commits on `main`
   and drives `.goreleaser.yaml`. Do not create tags, edit the generated release
   sections of `CHANGELOG.md`, or hand-publish normal artefacts.
+- semantic-release owns the GitHub release body: `@semantic-release/github`
+  creates it as a **draft** from the grouped, Conventional-Commits notes, and
+  GoReleaser adopts that draft (`use_existing_draft`), keeps its body
+  (`mode: keep-existing`) while attaching artefacts, then publishes it. Never
+  let GoReleaser generate the release changelog (`changelog.disable: true`):
+  its raw commit dump leaks merge commits and release chores. `name_template`
+  must stay `{{ .Tag }}` so the draft is matched by name.
 - Keep the unsuffixed Go module on `v1.x.y`. `scripts/check-module-version.mjs`
   runs in CI and semantic-release `verifyReleaseCmd`; it must reject a release
   major that does not match `go.mod`. Coordinate a `/v2` module-path migration
@@ -136,6 +143,7 @@ Run checks relevant to the changed area and report anything unavailable:
   --clean` with `HOMEBREW_TAP_TOKEN` defined-but-empty, followed by
   `git diff --exit-code` because its hooks run `go mod tidy`.
 - Release tooling: `npm ci && npm run check:release-notes` and
-  `npm run check:module-version`.
+  `npm run check:module-version`. `npm run release:backfill-notes` re-renders
+  existing GitHub releases from `CHANGELOG.md` (dry run unless `-- --apply`).
 - Public library changes: exercise the package from a separate temporary module
   against synthetic fixtures, with no external network.

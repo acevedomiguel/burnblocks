@@ -57,6 +57,11 @@ the OS keyring exactly as the consuming application documents. See
 Merging a qualifying commit into `main` is the only release action; automation
 computes the version, tags it, publishes binaries, and updates the Homebrew tap.
 
+GitHub release notes are generated from the Conventional Commit types that
+produce a release (`feat`, `fix`, `perf`, `revert`). Merge commits and the
+non-releasable types (`chore`, `docs`, `test`, `ci`, `style`, `refactor`,
+`build`) never appear, so there is nothing to hand-edit.
+
 ## License
 
 Contributions are accepted under the MIT license in `LICENSE`.

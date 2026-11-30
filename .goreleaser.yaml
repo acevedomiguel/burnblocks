@@ -44,10 +44,20 @@ checksum:
   name_template: checksums.txt
   algorithm: sha256
 
+# The GitHub release body is the grouped, Conventional-Commits changelog that
+# semantic-release (@semantic-release/github) generates and writes to
+# CHANGELOG.md. GoReleaser's own changelog is a raw, chronological commit dump
+# that leaks merge commits and release chores, so it is disabled here.
 changelog:
-  use: git
+  disable: true
 
 release:
+  # semantic-release creates the release as a draft; GoReleaser adopts that
+  # draft, keeps its body while attaching artifacts, then publishes it. Keep
+  # name_template equal to the tag so the draft is matched by name.
+  name_template: "{{ .Tag }}"
+  mode: keep-existing
+  use_existing_draft: true
   prerelease: auto
 
 # Homebrew formulas are deprecated in GoReleaser v2.10+; casks are the supported

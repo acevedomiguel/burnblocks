@@ -9,6 +9,7 @@
   "scripts": {
     "release": "semantic-release",
     "release:dry-run": "semantic-release --dry-run",
+    "release:backfill-notes": "node scripts/backfill-release-notes.mjs",
     "commitlint": "commitlint",
     "check:release-notes": "node scripts/check-release-notes.mjs",
     "check:module-version": "node --test scripts/check-module-version.test.mjs",
