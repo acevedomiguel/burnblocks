@@ -1,0 +1,24 @@
+scripts/backfill-release-notes.mjs
+  s_1e500b9d78d25d::t_e9991c721e2b99 82-83
+  s_1e500b9d78d25d::t_f9ba82f5b45a1c 61,65
+  s_1e500b9d78d25d::t_a35a6480af28f5 48-50
+  s_1e500b9d78d25d::t_f64eeabc479522 100,106,118,121
+scripts/check-release-notes.mjs
+  s_1e500b9d78d25d::t_e2dbd702ed1bc9 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8dde5621d4311b8f0bd11f39cc402793d7b389c3",
+  "prompts": {},
+  "sessions": {
+    "s_1e500b9d78d25d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd355e338ffeWJzkOVoR967sif",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
