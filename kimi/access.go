@@ -10,7 +10,7 @@ import (
 )
 
 // TokenStore resolves and persists the Kimi Code token from Burn Blocks-owned
-// surfaces only: KIMIBURN_TOKEN, the OS keyring entry kimiburn/token, and a
+// surfaces only: KIMI_TOKEN, the OS keyring entry, and a
 // permission-restricted fallback file. It is never consulted implicitly; the
 // caller decides when to resolve or save.
 type TokenStore = credentials.Store

@@ -4,8 +4,7 @@ Static site published to GitHub Pages at
 <https://acevedomiguel.github.io/burnblocks/> by
 `.github/workflows/pages.yml`. Plain HTML/CSS with optional vanilla
 JavaScript — no build step, no framework, and no third-party resources. It
-shares its structure and tooling with the Kimiburn, RouteBurn and DashBurn
-sites.
+shares its structure and tooling with the sibling project sites.
 
 ## Local preview
 

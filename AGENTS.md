@@ -4,10 +4,10 @@ Common engineering, Go, GitHub Actions, and Homebrew conventions are loaded from
 the tagged central documents in `opencode.jsonc`. This file contains only
 Burn Blocks-specific contracts.
 
-Burn Blocks is the shared, headless Go module behind RouteBurn (OpenRouter),
-KimiBurn (Kimi Code), and DashBurn (both), plus the DeepSeek balance provider.
-The sibling applications keep their terminal UI and import these packages for
-provider access, calculations, and persistence. No Charm, Bubble Tea, Lipgloss,
+Burn Blocks is the shared, headless Go module behind the OpenRouter, Kimi Code
+and DeepSeek providers. DashBurn is the terminal UI for these packages.
+Applications keep their own UI and import these packages for provider access,
+calculations, and persistence. No Charm, Bubble Tea, Lipgloss,
 or other UI dependency belongs in this module.
 
 ## Hard rules (MUST)
@@ -65,7 +65,7 @@ or other UI dependency belongs in this module.
   abstraction that erases their differences.
 - Preserve missing-versus-zero everywhere: optional values stay pointers or
   null, never a fabricated `0`. An unavailable forecast is not infinite.
-- The module must never import RouteBurn, KimiBurn, or DashBurn; the dependency
+- The module must never import a consumer such as DashBurn; the dependency
   direction is one-way so no cycle forms.
 
 ## Provider contracts to preserve

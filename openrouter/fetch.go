@@ -1,4 +1,4 @@
-// Package routeburn exposes RouteBurn's headless snapshot fetching and
+// Package openrouter exposes the OpenRouter headless snapshot fetching and
 // schema-2 JSON encoding for Go applications. Callers supply credentials and
 // dependencies explicitly; the package does not read environment variables,
 // keyring entries, configuration, cache, or write to terminal streams.

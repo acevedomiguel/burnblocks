@@ -3,12 +3,10 @@
 **Shared, read-only Go libraries and a CLI for Kimi Code, OpenRouter, and
 DeepSeek usage, credits, and estimated runway.**
 
-Burn Blocks is the single home for the provider logic behind
-[RouteBurn](https://github.com/acevedomiguel/routeburn) (OpenRouter),
-[KimiBurn](https://github.com/acevedomiguel/kimiburn) (Kimi Code),
-[DashBurn](https://github.com/acevedomiguel/dashburn) (both), and the DeepSeek
-provider. Those applications keep their terminal UI and import these packages
-for everything else.
+Burn Blocks is the single home for the provider logic behind the Kimi Code,
+OpenRouter and DeepSeek providers.
+[DashBurn](https://github.com/acevedomiguel/dashburn) is the terminal UI for
+these packages.
 
 > Burn Blocks only reads data. It sends no inference requests, makes no
 > purchases, and never creates, rotates, or revokes credentials.
@@ -38,9 +36,9 @@ and credential helpers. `openrouter` exposes the read-only API boundary, snapsho
 fetch, schema-2 JSON, the aggregate-only cache, configuration, and credential
 helpers. `deepseek` exposes the read-only balance boundary, snapshot fetch, its
 own schema-1 JSON, configuration paths, and credential helpers. Each carries its
-original synthetic test suite and an external consumer check, and KimiBurn,
-RouteBurn, and DashBurn all consume these packages. The `deepseek` package has no
-`burnblocks` subcommand yet; that and a DashBurn provider are separate follow-ups.
+original synthetic test suite and an external consumer check, and DashBurn
+consumes these packages. The `deepseek` package has no `burnblocks` subcommand
+yet; that and a DashBurn provider are separate follow-ups.
 
 ## Requirements
 
@@ -223,10 +221,10 @@ $ echo $?
 Exit codes are `0` success, `1` runtime or API failure, `2` usage error, and `3`
 missing credentials. JSON goes to stdout and diagnostics go to stderr.
 
-The command resolves the same configuration, credentials, and cache the sibling
-applications use — `KIMIBURN_TOKEN` and the `kimiburn` keyring entry for Kimi,
-`ROUTEBURN_MANAGEMENT_KEY`, `ROUTEBURN_API_KEY`, and the `routeburn` entries for
-OpenRouter — so it adds no credential store of its own. Kimi reports ratios and
+The command resolves credentials from the environment, the OS keyring, then a
+permission-restricted fallback file — `KIMI_TOKEN` and `OPENROUTER_MANAGEMENT_KEY`
+(or the optional `OPENROUTER_API_KEY`) — so it adds no credential store of its
+own. The names used by earlier releases still work. Kimi reports ratios and
 OpenRouter reports US dollars; the two are never totalled together. The
 `deepseek` library resolves `DEEPSEEK_API_KEY`, then the `deepseek` keyring
 entry, then a permission-restricted fallback file, and reports a balance per

@@ -13,7 +13,7 @@ import (
 const kimiTimeout = 40 * time.Second
 
 // runKimi performs one read-only Kimi Code status check. It keeps the JSON
-// schema, the cache, and the runway history of the KimiBurn application, but
+// schema, the cache, and the runway history, but
 // starts no interactive terminal UI.
 func runKimi(args []string, stdout, stderr io.Writer, d deps) int {
 	opts, err := parseOptions("kimi", args)
@@ -48,7 +48,7 @@ func runKimi(args []string, stdout, stderr io.Writer, d deps) int {
 		return exitFailure
 	}
 	if token == "" {
-		fmt.Fprintln(stderr, "burnblocks: no Kimi Code token is configured. Set KIMIBURN_TOKEN or run `kimiburn setup`.")
+		fmt.Fprintln(stderr, "burnblocks: no Kimi Code token is configured. Set KIMI_TOKEN to supply one.")
 		return exitCredentials
 	}
 	redactor := kimi.NewRedactor(token, tokenStore.EnvironmentToken())

@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Paths holds the resolved locations RouteBurn reads and writes.
+// Paths holds the resolved locations the OpenRouter provider reads and writes.
 type Paths struct {
 	ConfigDir  string
 	ConfigFile string

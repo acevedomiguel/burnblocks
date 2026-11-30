@@ -10,7 +10,7 @@ import "time"
 // by version 1, which would otherwise load as zeroes for the new fields.
 const SchemaVersion = 2
 
-// Snapshot is the provider-independent view of one RouteBurn reading.
+// Snapshot is the provider-independent view of one OpenRouter reading.
 // It contains no transport types and no credentials.
 type Snapshot struct {
 	SchemaVersion int

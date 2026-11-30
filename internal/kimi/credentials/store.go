@@ -17,7 +17,13 @@ import (
 const (
 	ServiceName = "kimiburn"
 	AccountName = "token"
-	EnvToken    = "KIMIBURN_TOKEN"
+
+	// EnvToken is the generic variable the CLI reads. It wins over the legacy
+	// name when both are set.
+	EnvToken = "KIMI_TOKEN"
+	// EnvTokenLegacy is the original name. It keeps working so an existing
+	// setup does not break on upgrade.
+	EnvTokenLegacy = "KIMIBURN_TOKEN"
 )
 
 // Sentinel errors surfaced by the credential store.
@@ -45,8 +51,8 @@ type Options struct {
 }
 
 // Store resolves and persists the Kimi Code token. Only Kimiburn's own
-// surfaces are consulted: KIMIBURN_TOKEN, the keyring entry
-// kimiburn/token, and the restricted fallback file.
+// surfaces are consulted: KIMI_TOKEN, the OS keyring entry, and the restricted
+// fallback file.
 type Store struct {
 	keyring        Keyring
 	tokenFile      string
@@ -74,7 +80,7 @@ func (s *Store) Resolve(ctx context.Context) (string, error) {
 	}
 
 	// The environment always wins and is never persisted.
-	if token := s.lookupEnv(EnvToken); token != "" {
+	if token := s.tokenFromEnv(); token != "" {
 		return token, nil
 	}
 
@@ -89,9 +95,18 @@ func (s *Store) Resolve(ctx context.Context) (string, error) {
 	return readSecretFile(s.tokenFile)
 }
 
-// EnvironmentToken returns the trimmed KIMIBURN_TOKEN value, or "". It lets
-// setup explain that the environment wins without persisting it.
-func (s *Store) EnvironmentToken() string { return s.lookupEnv(EnvToken) }
+// EnvironmentToken returns the token supplied by the environment, or "". It
+// lets setup explain that the environment wins without persisting it.
+func (s *Store) EnvironmentToken() string { return s.tokenFromEnv() }
+
+// tokenFromEnv reads the generic variable first and falls back to the legacy
+// name, so both keep working.
+func (s *Store) tokenFromEnv() string {
+	if v := s.lookupEnv(EnvToken); v != "" {
+		return v
+	}
+	return s.lookupEnv(EnvTokenLegacy)
+}
 
 // Save persists the token to the keyring, falling back to a 0600 file only
 // when the keyring is disabled or unavailable. Because resolution prefers the
