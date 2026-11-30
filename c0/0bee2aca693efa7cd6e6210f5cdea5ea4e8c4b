@@ -1,0 +1,21 @@
+internal/deepseek/wire/client_test.go
+  s_673e8e734bd1fd::t_8fe9762ae06bc4 50
+internal/openrouter/wire/client_test.go
+  s_673e8e734bd1fd::t_85844af7b5298e 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c00bee2aca693efa7cd6e6210f5cdea5ea4e8c4b",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
