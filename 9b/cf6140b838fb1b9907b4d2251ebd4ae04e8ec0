@@ -1,0 +1,51 @@
+internal/openrouter/credentials/store.go
+  s_673e8e734bd1fd::t_5679afbb432d5d 31-33,35-41,107-109,112-130,139-140
+internal/kimi/credentials/store.go
+  s_673e8e734bd1fd::t_4dac31e84211d0 20-26,54,83,98-109
+cmd/burnblocks/example_test.go
+  s_673e8e734bd1fd::t_5cbd317ad3a784 274
+internal/kimi/config/config.go
+  s_673e8e734bd1fd::t_c6f3fce9977aae 176,179,183,186,189,192,195,202-210
+  s_673e8e734bd1fd::t_dcf7d070ca0b8a 116,211-212
+internal/openrouter/config/config.go
+  s_673e8e734bd1fd::t_eeceac6327b317 150,153,157,160,163,166,173-181
+  s_673e8e734bd1fd::t_405448ea0f8963 182-183
+README.md
+  s_673e8e734bd1fd::t_5aec8b94d3b5a2 6-9,39-41,224-227
+cmd/burnblocks/kimi.go
+  s_673e8e734bd1fd::t_c5ba4ca6ef01fe 51
+cmd/burnblocks/openrouter.go
+  s_673e8e734bd1fd::t_f54be5396e2738 53
+internal/kimi/config/config_test.go
+  s_673e8e734bd1fd::t_db9ffd53e4cf59 499-527
+internal/kimi/credentials/store_test.go
+  s_673e8e734bd1fd::t_a2a4a4f26f0c8e 605-636
+internal/openrouter/credentials/credentials_test.go
+  s_673e8e734bd1fd::t_108b22caea70b2 548-590
+kimi/access.go
+  s_673e8e734bd1fd::t_d26ae7bc51debd 13
+openrouter/access.go
+  s_673e8e734bd1fd::t_9fa920d1ef4460 78-80
+site/README.md
+  s_673e8e734bd1fd::t_f0b7dd3cbd4f37 7
+site/assets/css/site.css
+  s_673e8e734bd1fd::t_ef24e35ce72a3f 1-2
+site/index.html
+  s_673e8e734bd1fd::t_97d0fe911ed75f 7,44-46,180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9bcf6140b838fb1b9907b4d2251ebd4ae04e8ec0",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
