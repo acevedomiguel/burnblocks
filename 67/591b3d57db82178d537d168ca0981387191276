@@ -1,0 +1,34 @@
+.releaserc.json
+  s_1e500b9d78d25d::t_b87da63a70aca6 18-25
+  s_1e500b9d78d25d::t_b4eeda2b759f8a 17
+.goreleaser.yaml
+  s_1e500b9d78d25d::t_726827b158f154 47-50,52,55-60
+AGENTS.md
+  s_1e500b9d78d25d::t_55df0ba41418f6 112-118
+  s_1e500b9d78d25d::t_9ee8e4882699e4 146-147
+scripts/backfill-release-notes.mjs
+  s_1e500b9d78d25d::t_31d05d464a1f81 1-121
+scripts/check-release-notes.mjs
+  s_1e500b9d78d25d::t_06b8be1752dee0 10-13,25-40,62-65
+  s_1e500b9d78d25d::t_76153e46868cf3 66
+package.json
+  s_1e500b9d78d25d::t_12be0e138ba620 12
+CONTRIBUTING.md
+  s_1e500b9d78d25d::t_5de10970272fde 60-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "67591b3d57db82178d537d168ca0981387191276",
+  "prompts": {},
+  "sessions": {
+    "s_1e500b9d78d25d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd355e338ffeWJzkOVoR967sif",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
