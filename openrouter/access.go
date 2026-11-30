@@ -71,8 +71,11 @@ const (
 	CredentialManagement = credentials.KindManagement
 	// CredentialAPIKey is the optional regular API key slot.
 	CredentialAPIKey = credentials.KindAPIKey
-	// CredentialServiceName names the OS keyring service.
+	// CredentialServiceName names the current OS keyring service.
 	CredentialServiceName = credentials.ServiceName
+	// CredentialServiceNameLegacy names the previous keyring service, read only
+	// as a fallback.
+	CredentialServiceNameLegacy = credentials.ServiceNameLegacy
 )
 
 // Environment variables consulted first, in this order. The generic name wins

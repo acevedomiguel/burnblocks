@@ -13,6 +13,11 @@ type Paths struct {
 	ConfigFile string
 	CacheDir   string
 	CacheFile  string
+
+	// LegacyConfigDir is the directory an earlier release used. It is read only
+	// as a fallback so an existing configuration and credential keep working
+	// after the rename; nothing is ever written there.
+	LegacyConfigDir string
 }
 
 // ManagementTokenFile is the permission-restricted fallback for the
@@ -24,6 +29,23 @@ func (p Paths) ManagementTokenFile() string {
 // APIKeyFile is the fallback file for a regular API key.
 func (p Paths) APIKeyFile() string {
 	return filepath.Join(p.ConfigDir, "api-key")
+}
+
+// LegacyConfigFile is the previous configuration file. It is consulted only
+// when the current file is absent.
+func (p Paths) LegacyConfigFile() string {
+	return filepath.Join(p.LegacyConfigDir, "config.yaml")
+}
+
+// LegacyManagementTokenFile is the previous fallback file for the management
+// key. It is consulted only after the current keyring and file come up empty.
+func (p Paths) LegacyManagementTokenFile() string {
+	return filepath.Join(p.LegacyConfigDir, "management-token")
+}
+
+// LegacyAPIKeyFile is the previous fallback file for a regular API key.
+func (p Paths) LegacyAPIKeyFile() string {
+	return filepath.Join(p.LegacyConfigDir, "api-key")
 }
 
 // DefaultPaths resolves platform-appropriate directories through the standard
@@ -39,8 +61,9 @@ func DefaultPaths() (Paths, error) {
 	}
 
 	p := Paths{
-		ConfigDir: filepath.Join(configDir, "routeburn"),
-		CacheDir:  filepath.Join(cacheDir, "routeburn"),
+		ConfigDir:       filepath.Join(configDir, "burnblocks", "openrouter"),
+		CacheDir:        filepath.Join(cacheDir, "burnblocks", "openrouter"),
+		LegacyConfigDir: filepath.Join(configDir, "routeburn"),
 	}
 	p.ConfigFile = filepath.Join(p.ConfigDir, "config.yaml")
 	p.CacheFile = filepath.Join(p.CacheDir, "snapshot.json")

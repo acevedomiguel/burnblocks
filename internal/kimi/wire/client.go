@@ -1,4 +1,4 @@
-// Package kimi is Kimiburn's bounded HTTP client for Kimi Code's usage
+// Package wire is the bounded HTTP client for Kimi Code's usage
 // endpoint. It calls exactly one endpoint, refuses every other host, and maps
 // failures to safe typed errors that never carry a response body or credential.
 package wire

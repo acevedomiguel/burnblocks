@@ -31,18 +31,20 @@ func runOpenRouter(args []string, stdout, stderr io.Writer, d deps) int {
 		fmt.Fprintf(stderr, "burnblocks: %s\n", openrouter.Redact(err.Error()))
 		return exitFailure
 	}
-	cfg, err := openrouter.LoadConfig(configFilesFor(paths.ConfigFile, opts.configPath), d.environment, openrouter.Overrides{})
+	cfg, err := openrouter.LoadConfig(configFilesFor(paths.ConfigFile, paths.LegacyConfigFile(), opts.configPath), d.environment, openrouter.Overrides{})
 	if err != nil {
 		fmt.Fprintf(stderr, "burnblocks: %s\n", openrouter.Redact(err.Error()))
 		return exitUsage
 	}
 
 	store := openrouter.NewCredentialStore(openrouter.CredentialOptions{
-		Keyring:             d.openRouterKeyring,
-		ManagementTokenFile: paths.ManagementTokenFile(),
-		APIKeyFile:          paths.APIKeyFile(),
-		KeyringEnabled:      cfg.Keyring,
-		Env:                 d.environment,
+		Keyring:                   d.openRouterKeyring,
+		ManagementTokenFile:       paths.ManagementTokenFile(),
+		APIKeyFile:                paths.APIKeyFile(),
+		LegacyManagementTokenFile: paths.LegacyManagementTokenFile(),
+		LegacyAPIKeyFile:          paths.LegacyAPIKeyFile(),
+		KeyringEnabled:            cfg.Keyring,
+		Env:                       d.environment,
 	})
 	creds, err := store.Resolve(context.Background())
 	if err != nil {

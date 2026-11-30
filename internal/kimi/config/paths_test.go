@@ -8,19 +8,29 @@ import (
 	"testing"
 )
 
-func TestPathsUseKimiburnUserDirs(t *testing.T) {
+func TestPathsUseBurnBlocksUserDirs(t *testing.T) {
 	p, err := DefaultPaths()
 	if err != nil {
 		t.Fatalf("DefaultPaths: %v", err)
 	}
-	if !strings.HasSuffix(p.ConfigFile, filepath.Join("kimiburn", "config.yaml")) {
+	if !strings.HasSuffix(p.ConfigFile, filepath.Join("burnblocks", "kimi", "config.yaml")) {
 		t.Errorf("config file = %q", p.ConfigFile)
 	}
-	if !strings.HasSuffix(p.CacheFile, filepath.Join("kimiburn", "state.json")) {
+	if !strings.HasSuffix(p.CacheFile, filepath.Join("burnblocks", "kimi", "state.json")) {
 		t.Errorf("cache file = %q", p.CacheFile)
 	}
 	if got, want := p.TokenFile(), filepath.Join(p.ConfigDir, "token"); got != want {
 		t.Errorf("token file = %q, want %q", got, want)
+	}
+	// The previous directory is read only as a fallback.
+	if !strings.HasSuffix(p.LegacyConfigDir, "kimiburn") {
+		t.Errorf("legacy config dir = %q", p.LegacyConfigDir)
+	}
+	if got, want := p.LegacyConfigFile(), filepath.Join(p.LegacyConfigDir, "config.yaml"); got != want {
+		t.Errorf("legacy config file = %q, want %q", got, want)
+	}
+	if got, want := p.LegacyTokenFile(), filepath.Join(p.LegacyConfigDir, "token"); got != want {
+		t.Errorf("legacy token file = %q, want %q", got, want)
 	}
 }
 
@@ -34,11 +44,14 @@ func TestPathsHonorXDGEnvironment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DefaultPaths: %v", err)
 	}
-	if want := filepath.Join(configHome, "kimiburn", "config.yaml"); p.ConfigFile != want {
+	if want := filepath.Join(configHome, "burnblocks", "kimi", "config.yaml"); p.ConfigFile != want {
 		t.Errorf("config file = %q, want %q", p.ConfigFile, want)
 	}
-	if want := filepath.Join(cacheHome, "kimiburn", "state.json"); p.CacheFile != want {
+	if want := filepath.Join(cacheHome, "burnblocks", "kimi", "state.json"); p.CacheFile != want {
 		t.Errorf("cache file = %q, want %q", p.CacheFile, want)
+	}
+	if want := filepath.Join(configHome, "kimiburn", "config.yaml"); p.LegacyConfigFile() != want {
+		t.Errorf("legacy config file = %q, want %q", p.LegacyConfigFile(), want)
 	}
 }
 

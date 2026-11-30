@@ -25,9 +25,13 @@ const (
 	KindAPIKey     Kind = "api-key"
 )
 
-// ServiceName is the keyring service namespace. It is kept as it is, because a
-// stored credential lives under this name.
-const ServiceName = "routeburn"
+// ServiceName is the current keyring service namespace. ServiceNameLegacy is
+// the namespace an earlier release used; it is read only as a fallback and
+// never written.
+const (
+	ServiceName       = "burnblocks/openrouter"
+	ServiceNameLegacy = "routeburn"
+)
 
 // Environment variables the CLI reads credentials from. The generic name wins
 // when both it and the legacy name are set; the legacy name keeps working so an
@@ -68,20 +72,26 @@ func (c Creds) Redacted() string {
 
 // Options configures a Store. Tests inject a fake keyring and temp paths.
 type Options struct {
-	Keyring             Keyring
-	ManagementTokenFile string
-	APIKeyFile          string
-	KeyringEnabled      bool
-	Env                 map[string]string
+	Keyring                   Keyring
+	ManagementTokenFile       string
+	APIKeyFile                string
+	LegacyManagementTokenFile string
+	LegacyAPIKeyFile          string
+	KeyringEnabled            bool
+	Env                       map[string]string
 }
 
 // Store resolves and persists credentials in the documented order:
-// environment, keyring, permission-restricted file, setup flow.
+// environment, current keyring, current permission-restricted file, previous
+// keyring, previous file. The previous locations are read only, so an existing
+// credential survives the rename.
 type Store struct {
-	keyring             Keyring
-	managementTokenFile string
-	apiKeyFile          string
-	keyringEnabled      bool
+	keyring                   Keyring
+	managementTokenFile       string
+	apiKeyFile                string
+	legacyManagementTokenFile string
+	legacyAPIKeyFile          string
+	keyringEnabled            bool
 
 	// Env overrides the process environment; nil means os.Getenv.
 	Env map[string]string
@@ -90,11 +100,13 @@ type Store struct {
 // NewStore builds a store from explicit options.
 func NewStore(opts Options) *Store {
 	return &Store{
-		keyring:             opts.Keyring,
-		managementTokenFile: opts.ManagementTokenFile,
-		apiKeyFile:          opts.APIKeyFile,
-		keyringEnabled:      opts.KeyringEnabled && opts.Keyring != nil,
-		Env:                 opts.Env,
+		keyring:                   opts.Keyring,
+		managementTokenFile:       opts.ManagementTokenFile,
+		apiKeyFile:                opts.APIKeyFile,
+		legacyManagementTokenFile: opts.LegacyManagementTokenFile,
+		legacyAPIKeyFile:          opts.LegacyAPIKeyFile,
+		keyringEnabled:            opts.KeyringEnabled && opts.Keyring != nil,
+		Env:                       opts.Env,
 	}
 }
 
@@ -140,7 +152,7 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 	creds.Management = s.managementFromEnv()
 	creds.APIKey = s.apiKeyFromEnv()
 
-	management, err := s.load(ctx, KindManagement, s.managementTokenFile)
+	management, err := s.load(ctx, KindManagement, s.managementTokenFile, s.legacyManagementTokenFile)
 	if err != nil {
 		return Creds{}, err
 	}
@@ -148,7 +160,7 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 		creds.Management = management
 	}
 
-	apiKey, err := s.load(ctx, KindAPIKey, s.apiKeyFile)
+	apiKey, err := s.load(ctx, KindAPIKey, s.apiKeyFile, s.legacyAPIKeyFile)
 	if err != nil {
 		return Creds{}, err
 	}
@@ -159,21 +171,41 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 	return creds, nil
 }
 
-// load reads a slot from the keyring, then from the restricted file.
-func (s *Store) load(ctx context.Context, kind Kind, path string) (string, error) {
+// load reads a slot from the current keyring, then the current file, then the
+// previous keyring, then the previous file. The current location always wins;
+// the previous one only keeps an existing setup working.
+func (s *Store) load(ctx context.Context, kind Kind, path, legacyPath string) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 
-	if s.keyringEnabled {
-		if v, err := s.keyring.Get(ServiceName, string(kind)); err == nil {
-			if trimmed := strings.TrimSpace(v); trimmed != "" {
-				return trimmed, nil
-			}
-		}
+	if v := s.fromKeyring(ServiceName, kind); v != "" {
+		return v, nil
 	}
 
-	return readSecretFile(path)
+	v, err := readSecretFile(path)
+	if err != nil || v != "" {
+		return v, err
+	}
+
+	if v := s.fromKeyring(ServiceNameLegacy, kind); v != "" {
+		return v, nil
+	}
+
+	return readSecretFile(legacyPath)
+}
+
+// fromKeyring returns the trimmed secret stored under service, or "" when the
+// keyring is disabled, unreachable, or holds nothing.
+func (s *Store) fromKeyring(service string, kind Kind) string {
+	if !s.keyringEnabled {
+		return ""
+	}
+	v, err := s.keyring.Get(service, string(kind))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(v)
 }
 
 // readSecretFile enforces 0600 (no group or world access) before reading.

@@ -116,7 +116,7 @@ func TestOpenRouterAPIKeyIsACompatibilityFallbackOnly(t *testing.T) {
 func TestKeyringIsPreferredOverFiles(t *testing.T) {
 	kr := newFakeKeyring()
 	s, dir := newStore(t, kr)
-	if err := kr.Set("routeburn", "management", "mgmt-keyring"); err != nil {
+	if err := kr.Set(ServiceName, "management", "mgmt-keyring"); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "management-token"), []byte("mgmt-file"), 0o600); err != nil {
@@ -203,7 +203,7 @@ func TestSaveCreatesRestrictiveFileWhenKeyringDisabled(t *testing.T) {
 func TestSaveRemovesTheStaleFallbackFileAfterAKeyringWrite(t *testing.T) {
 	kr := newFakeKeyring()
 	s, dir := newStore(t, kr)
-	if err := kr.Set("routeburn", "management", "old-key"); err != nil {
+	if err := kr.Set(ServiceName, "management", "old-key"); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "management-token")
@@ -242,13 +242,13 @@ func TestSaveRemovesTheStaleFallbackFileAfterAKeyringWrite(t *testing.T) {
 func TestSaveFallsBackToTheFileAndClearsTheKeyringEntry(t *testing.T) {
 	kr := newFakeKeyring()
 	kr.setErr = errors.New("keyring: transient failure")
-	kr.values["routeburn/management"] = "old-key"
+	kr.values[ServiceName+"/management"] = "old-key"
 	s, dir := newStore(t, kr)
 
 	if err := s.Save(context.Background(), KindManagement, "new-key"); err != nil {
 		t.Fatalf("Save: %v", err)
 	}
-	if _, ok := kr.values["routeburn/management"]; ok {
+	if _, ok := kr.values[ServiceName+"/management"]; ok {
 		t.Error("the stale keyring entry must be cleared")
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, "management-token"))
@@ -273,7 +273,7 @@ func TestSaveRefusesWhenTheKeyringStillShadowsTheFile(t *testing.T) {
 	kr := newFakeKeyring()
 	kr.setErr = errors.New("keyring: locked")
 	kr.deleteErr = errors.New("keyring: locked")
-	kr.values["routeburn/management"] = "old-key"
+	kr.values[ServiceName+"/management"] = "old-key"
 	s, dir := newStore(t, kr)
 
 	err := s.Save(context.Background(), KindManagement, "new-key")
@@ -297,7 +297,7 @@ func TestSaveRefusesWhenTheKeyringStillShadowsTheFile(t *testing.T) {
 // the caller would keep using the old key while the store held the new one.
 func TestSaveAbortsBeforeTheKeyringWhenTheStaleFallbackCannotBeCleared(t *testing.T) {
 	kr := newFakeKeyring()
-	kr.values["routeburn/management"] = "old-key"
+	kr.values[ServiceName+"/management"] = "old-key"
 
 	// The fallback path is a non-empty directory so removal fails on every
 	// platform. A path through a regular file would not do: Windows reports it
@@ -326,8 +326,8 @@ func TestSaveAbortsBeforeTheKeyringWhenTheStaleFallbackCannotBeCleared(t *testin
 	if err := s.Save(context.Background(), KindManagement, "new-key"); err == nil {
 		t.Fatal("expected the save to fail when the stale fallback cannot be cleared")
 	}
-	if kr.values["routeburn/management"] != "old-key" {
-		t.Errorf("the keyring must be left untouched, got %q", kr.values["routeburn/management"])
+	if kr.values[ServiceName+"/management"] != "old-key" {
+		t.Errorf("the keyring must be left untouched, got %q", kr.values[ServiceName+"/management"])
 	}
 }
 
@@ -357,7 +357,7 @@ func TestSaveWithoutAKeyringReportsAFailedFallbackWrite(t *testing.T) {
 // as long as the keyring is off, which is what resolution must reflect.
 func TestSaveWithoutAKeyringLeavesTheKeyringEntryAlone(t *testing.T) {
 	kr := newFakeKeyring()
-	kr.values["routeburn/management"] = "old-keyring-value"
+	kr.values[ServiceName+"/management"] = "old-keyring-value"
 	dir := t.TempDir()
 	s := NewStore(Options{
 		Keyring:             kr,
@@ -373,8 +373,8 @@ func TestSaveWithoutAKeyringLeavesTheKeyringEntryAlone(t *testing.T) {
 	if err != nil || string(raw) != "new-key" {
 		t.Fatalf("fallback file = %q, %v", raw, err)
 	}
-	if kr.values["routeburn/management"] != "old-keyring-value" {
-		t.Errorf("keyring entry = %q, want it left untouched", kr.values["routeburn/management"])
+	if kr.values[ServiceName+"/management"] != "old-keyring-value" {
+		t.Errorf("keyring entry = %q, want it left untouched", kr.values[ServiceName+"/management"])
 	}
 
 	// While the keyring is off, the file is what resolves.
@@ -394,20 +394,29 @@ func TestSaveRejectsEmptySecret(t *testing.T) {
 	}
 }
 
-func TestLogoutRemovesOnlyRouteburnCredentials(t *testing.T) {
+func TestLogoutRemovesOnlyProviderCredentials(t *testing.T) {
 	kr := newFakeKeyring()
 	s, dir := newStore(t, kr)
-	if err := kr.Set("routeburn", "management", "m"); err != nil {
-		t.Fatal(err)
-	}
-	if err := kr.Set("routeburn", "api-key", "a"); err != nil {
-		t.Fatal(err)
+	legacyMgmt := filepath.Join(dir, "legacy-management-token")
+	legacyAPI := filepath.Join(dir, "legacy-api-key")
+	s.legacyManagementTokenFile = legacyMgmt
+	s.legacyAPIKeyFile = legacyAPI
+	for _, service := range []string{ServiceName, ServiceNameLegacy} {
+		if err := kr.Set(service, "management", "m"); err != nil {
+			t.Fatal(err)
+		}
+		if err := kr.Set(service, "api-key", "a"); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := kr.Set("other-app", "management", "keep"); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "management-token"), []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
+	files := []string{filepath.Join(dir, "management-token"), filepath.Join(dir, "api-key"), legacyMgmt, legacyAPI}
+	for _, path := range files {
+		if err := os.WriteFile(path, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	keep := filepath.Join(dir, "unrelated")
 	if err := os.WriteFile(keep, []byte("keep"), 0o600); err != nil {
@@ -417,17 +426,20 @@ func TestLogoutRemovesOnlyRouteburnCredentials(t *testing.T) {
 	if err := s.Logout(context.Background()); err != nil {
 		t.Fatalf("Logout: %v", err)
 	}
-	if _, ok := kr.values["routeburn/management"]; ok {
-		t.Error("management keyring entry must be removed")
-	}
-	if _, ok := kr.values["routeburn/api-key"]; ok {
-		t.Error("api-key keyring entry must be removed")
+	for _, service := range []string{ServiceName, ServiceNameLegacy} {
+		for _, kind := range []string{"management", "api-key"} {
+			if _, ok := kr.values[service+"/"+kind]; ok {
+				t.Errorf("%s/%s keyring entry must be removed", service, kind)
+			}
+		}
 	}
 	if kr.values["other-app/management"] != "keep" {
 		t.Error("unrelated keyring entries must be untouched")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "management-token")); !errors.Is(err, os.ErrNotExist) {
-		t.Error("fallback token file must be removed")
+	for _, path := range files {
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%s must be removed", path)
+		}
 	}
 	if _, err := os.Stat(keep); err != nil {
 		t.Error("unrelated files must be untouched")
@@ -586,5 +598,107 @@ func TestResolveFallsBackToTheLegacyVariables(t *testing.T) {
 	}
 	if !store.ManagementFromEnvironment() {
 		t.Error("ManagementFromEnvironment must see the legacy variable")
+	}
+}
+
+// An entry under the previous keyring namespace keeps working after the rename.
+func TestResolveFallsBackToTheLegacyKeyringEntry(t *testing.T) {
+	kr := newFakeKeyring()
+	s, _ := newStore(t, kr)
+	if err := kr.Set(ServiceNameLegacy, "management", "legacy-mgmt"); err != nil {
+		t.Fatal(err)
+	}
+	if err := kr.Set(ServiceNameLegacy, "api-key", "legacy-api"); err != nil {
+		t.Fatal(err)
+	}
+
+	creds, err := s.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if creds.Management != "legacy-mgmt" || creds.APIKey != "legacy-api" {
+		t.Errorf("creds = %+v, want the legacy keyring entries", creds)
+	}
+}
+
+// The previous fallback files keep working after the rename.
+func TestResolveFallsBackToTheLegacyFiles(t *testing.T) {
+	dir := t.TempDir()
+	legacyMgmt := filepath.Join(dir, "legacy-management-token")
+	legacyAPI := filepath.Join(dir, "legacy-api-key")
+	if err := os.WriteFile(legacyMgmt, []byte("legacy-mgmt\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacyAPI, []byte("legacy-api\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := NewStore(Options{
+		ManagementTokenFile:       filepath.Join(dir, "management-token"),
+		APIKeyFile:                filepath.Join(dir, "api-key"),
+		LegacyManagementTokenFile: legacyMgmt,
+		LegacyAPIKeyFile:          legacyAPI,
+	})
+
+	creds, err := s.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if creds.Management != "legacy-mgmt" || creds.APIKey != "legacy-api" {
+		t.Errorf("creds = %+v, want the trimmed legacy file values", creds)
+	}
+}
+
+// The current location wins over the previous one.
+func TestResolvePrefersTheCurrentKeyringOverTheLegacyEntry(t *testing.T) {
+	kr := newFakeKeyring()
+	s, _ := newStore(t, kr)
+	if err := kr.Set(ServiceName, "management", "current"); err != nil {
+		t.Fatal(err)
+	}
+	if err := kr.Set(ServiceNameLegacy, "management", "legacy"); err != nil {
+		t.Fatal(err)
+	}
+
+	creds, err := s.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if creds.Management != "current" {
+		t.Errorf("management = %q, want the current keyring entry", creds.Management)
+	}
+}
+
+// A save writes only the current location and clears the previous one, so a
+// replaced credential cannot resurface there.
+func TestSaveClearsTheLegacyLocations(t *testing.T) {
+	kr := newFakeKeyring()
+	dir := t.TempDir()
+	legacyMgmt := filepath.Join(dir, "legacy-management-token")
+	s := NewStore(Options{
+		Keyring:                   kr,
+		ManagementTokenFile:       filepath.Join(dir, "management-token"),
+		APIKeyFile:                filepath.Join(dir, "api-key"),
+		LegacyManagementTokenFile: legacyMgmt,
+		LegacyAPIKeyFile:          filepath.Join(dir, "legacy-api-key"),
+		KeyringEnabled:            true,
+	})
+	if err := kr.Set(ServiceNameLegacy, "management", "legacy-keyring"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacyMgmt, []byte("legacy-file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.Save(context.Background(), KindManagement, "new-key"); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	if _, ok := kr.values[ServiceNameLegacy+"/management"]; ok {
+		t.Error("a save must clear the legacy keyring entry")
+	}
+	if _, err := os.Stat(legacyMgmt); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a save must clear the legacy fallback file: %v", err)
+	}
+	if kr.values[ServiceName+"/management"] != "new-key" {
+		t.Errorf("keyring = %v, want the new key", kr.values)
 	}
 }

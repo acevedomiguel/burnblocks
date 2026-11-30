@@ -1,5 +1,5 @@
-// Package domain holds Kimiburn's provider-neutral types. It never imports a
-// wire client, so the application and UI depend on this package only.
+// Package domain holds the Kimi Code provider's neutral types. It never imports
+// a wire client, so the application and UI depend on this package only.
 package domain
 
 import (

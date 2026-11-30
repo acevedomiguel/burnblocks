@@ -231,6 +231,29 @@ entry, then a permission-restricted fallback file, and reports a balance per
 currency (`CNY` or `USD`) that is never summed with another currency or with
 OpenRouter's dollars.
 
+### Storage locations
+
+Non-secret configuration, the cache, and the credential fallback files live
+under the platform user directories. Kimi Code and OpenRouter use a
+`burnblocks` namespace; DeepSeek keeps its existing `deepseek` directory:
+
+| Provider | Configuration | Cache | Credential fallback | Keyring service |
+| --- | --- | --- | --- | --- |
+| Kimi Code | `<config>/burnblocks/kimi/config.yaml` | `<cache>/burnblocks/kimi/state.json` | `<config>/burnblocks/kimi/token` | `burnblocks/kimi` |
+| OpenRouter | `<config>/burnblocks/openrouter/config.yaml` | `<cache>/burnblocks/openrouter/snapshot.json` | `<config>/burnblocks/openrouter/management-token`, `api-key` | `burnblocks/openrouter` |
+| DeepSeek | — (no config file) | — | `<config>/deepseek/api-key` | `deepseek` |
+
+`<config>` is `$XDG_CONFIG_HOME` or the platform user config directory
+(`~/Library/Application Support` on macOS, `%AppData%` on Windows, `~/.config`
+on Linux); `<cache>` is `$XDG_CACHE_HOME` or the platform cache directory. The
+DeepSeek locations are unchanged.
+
+An earlier release stored the Kimi Code files under `kimiburn` and the OpenRouter
+files under `routeburn`, with the matching keyring service names. Those
+locations are still read as a fallback, so an existing setup keeps working after
+an upgrade, but nothing is written there any more: a save writes only the new
+location and clears the superseded one, and `logout` clears both.
+
 > DeepSeek has no read-only keys: the same key can also call models. Burn Blocks
 > still only ever reads the balance; it never sends inference requests with it.
 

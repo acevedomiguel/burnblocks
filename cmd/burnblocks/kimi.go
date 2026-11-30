@@ -30,17 +30,18 @@ func runKimi(args []string, stdout, stderr io.Writer, d deps) int {
 		fmt.Fprintf(stderr, "burnblocks: %s\n", kimi.Redact(err.Error()))
 		return exitFailure
 	}
-	cfg, err := kimi.LoadConfig(configFilesFor(paths.ConfigFile, opts.configPath), d.environment, kimi.Overrides{})
+	cfg, err := kimi.LoadConfig(configFilesFor(paths.ConfigFile, paths.LegacyConfigFile(), opts.configPath), d.environment, kimi.Overrides{})
 	if err != nil {
 		fmt.Fprintf(stderr, "burnblocks: %s\n", kimi.Redact(err.Error()))
 		return exitUsage
 	}
 
 	tokenStore := kimi.NewTokenStore(kimi.TokenStoreOptions{
-		Keyring:        d.kimiKeyring,
-		TokenFile:      paths.TokenFile(),
-		KeyringEnabled: cfg.Keyring,
-		Env:            d.environment,
+		Keyring:         d.kimiKeyring,
+		TokenFile:       paths.TokenFile(),
+		LegacyTokenFile: paths.LegacyTokenFile(),
+		KeyringEnabled:  cfg.Keyring,
+		Env:             d.environment,
 	})
 	token, err := tokenStore.Resolve(context.Background())
 	if err != nil {

@@ -25,10 +25,13 @@ type Keyring = credentials.Keyring
 // TokenEnvVar is the environment variable that always wins during resolution.
 const TokenEnvVar = credentials.EnvToken
 
-// KeyringService and KeyringAccount name the Kimi Code credential entry.
+// KeyringService and KeyringAccount name the current Kimi Code credential
+// entry. KeyringServiceLegacy is the previous namespace, read only as a
+// fallback.
 const (
-	KeyringService = credentials.ServiceName
-	KeyringAccount = credentials.AccountName
+	KeyringService       = credentials.ServiceName
+	KeyringServiceLegacy = credentials.ServiceNameLegacy
+	KeyringAccount       = credentials.AccountName
 )
 
 // Credential sentinel errors.
