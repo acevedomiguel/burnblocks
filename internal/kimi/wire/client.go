@@ -242,7 +242,7 @@ func (c *Client) attempt(ctx context.Context) (domain.UsageReading, http.Header,
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Kimiburn/"+c.version)
+	req.Header.Set("User-Agent", "BurnBlocks/"+c.version)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

@@ -167,7 +167,7 @@ func TestReadUsageSendsExactRequest(t *testing.T) {
 		if got := r.Header.Get("Accept"); got != "application/json" {
 			t.Errorf("accept = %q", got)
 		}
-		if got := r.Header.Get("User-Agent"); got != "Kimiburn/9.9.9" {
+		if got := r.Header.Get("User-Agent"); got != "BurnBlocks/9.9.9" {
 			t.Errorf("user agent = %q", got)
 		}
 		if r.ContentLength > 0 {
