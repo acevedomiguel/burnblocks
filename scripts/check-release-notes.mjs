@@ -53,6 +53,7 @@ const notes = await generateNotes(
 );
 
 const failures = [];
+if (!/^## 1\.0\.0 \(\d{4}-\d{2}-\d{2}\)/.test(notes)) failures.push("the version heading is missing");
 if (!notes.includes("### Features")) failures.push("the Features section is missing");
 if (!notes.includes("### Bug Fixes")) failures.push("the Bug Fixes section is missing");
 if (!notes.includes("add the dashboard")) failures.push("the feature summary is missing");

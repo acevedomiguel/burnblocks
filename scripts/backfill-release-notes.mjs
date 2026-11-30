@@ -45,9 +45,9 @@ function repository() {
   return match[1];
 }
 
-// The content under each CHANGELOG heading is exactly the notes
-// semantic-release generates; the `## version` line is added by
-// @semantic-release/changelog and is not part of the release body.
+// Each CHANGELOG section, including its `## [version](compare) (date)`
+// heading, is exactly the body semantic-release publishes, so the heading is
+// kept.
 function parseChangelog(markdown) {
   const sections = new Map();
   let version;
@@ -58,11 +58,11 @@ function parseChangelog(markdown) {
   };
 
   for (const line of markdown.split("\n")) {
-    const heading = line.match(/^## \[?(\d+\.\d+\.\d+[^\]\s]*)\]?/);
+    const heading = line.match(/^## \[?(\d+\.\d+\.\d+[^\]\s]*)/);
     if (heading) {
       flush();
       version = heading[1];
-      buffer = [];
+      buffer = [line];
       continue;
     }
     if (version) buffer.push(line);
@@ -79,7 +79,8 @@ const pages = JSON.parse(
 );
 const releases = pages.flat();
 
-let updated = 0;
+let changed = 0;
+let current = 0;
 let missing = 0;
 
 for (const release of releases) {
@@ -96,11 +97,13 @@ for (const release of releases) {
 
   if ((release.body ?? "").trim() === body.trim()) {
     console.log(`= ${tag}: already up to date`);
+    current += 1;
     continue;
   }
 
   console.log(`\n=== ${tag} ===`);
   console.log(body);
+  changed += 1;
 
   if (apply) {
     gh(
@@ -108,14 +111,13 @@ for (const release of releases) {
       JSON.stringify({ body }),
     );
     console.log(`\n  updated ${tag}`);
-    updated += 1;
   }
 }
 
 if (apply) {
-  console.log(`\nUpdated ${updated} release(s); ${missing} had no CHANGELOG section.`);
+  console.log(`\nUpdated ${changed} release(s); ${current} already current; ${missing} without a CHANGELOG section.`);
 } else {
   console.log(
-    `\nDry run: inspected ${releases.length} release(s); pass --apply to update ${releases.length - missing}.`,
+    `\nDry run: ${changed} release(s) would change; ${current} already current; ${missing} without a CHANGELOG section.`,
   );
 }
