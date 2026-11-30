@@ -13,6 +13,10 @@ for everything else.
 > Burn Blocks only reads data. It sends no inference requests, makes no
 > purchases, and never creates, rotates, or revokes credentials.
 
+![The burnblocks CLI showing a Kimi Code report and an OpenRouter report](assets-src/terminal-demo.png)
+
+*Synthetic example data, no real account figures.*
+
 ## Packages
 
 | Package | Purpose |

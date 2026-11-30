@@ -11,6 +11,11 @@
 # Node release tooling
 node_modules/
 
+# Site check artifacts
+/test-results/
+/lighthouse-report/
+/playwright-report/
+
 # Editors and OS files
 .DS_Store
 .idea/
