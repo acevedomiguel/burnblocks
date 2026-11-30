@@ -206,11 +206,21 @@ func reportUsageError(stderr io.Writer, err error) int {
 	return exitUsage
 }
 
-// configFilesFor returns the configuration files to merge, honoring an explicit
-// flag over the platform default.
-func configFilesFor(defaultPath, explicit string) []string {
+// configFilesFor returns the configuration files to merge. An explicit path
+// wins. Otherwise the current file is used when it exists, and the previous
+// location only when it does not, so a migrated configuration is never merged
+// with the one it replaced.
+func configFilesFor(current, legacy, explicit string) []string {
 	if explicit != "" {
 		return []string{explicit}
 	}
-	return []string{defaultPath}
+	if _, err := os.Stat(current); err == nil {
+		return []string{current}
+	}
+	if legacy != "" {
+		if _, err := os.Stat(legacy); err == nil {
+			return []string{legacy}
+		}
+	}
+	return []string{current}
 }

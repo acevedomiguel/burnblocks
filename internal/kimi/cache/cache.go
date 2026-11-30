@@ -1,4 +1,5 @@
-// Package cache persists Kimiburn's private, versioned state envelope.
+// Package cache persists the Kimi Code provider's private, versioned state
+// envelope.
 package cache
 
 import (

@@ -20,6 +20,18 @@ func (s *Store) pathFor(kind Kind) string {
 	}
 }
 
+// legacyPathFor returns the previous fallback file for a slot, read only.
+func (s *Store) legacyPathFor(kind Kind) string {
+	switch kind {
+	case KindManagement:
+		return s.legacyManagementTokenFile
+	case KindAPIKey:
+		return s.legacyAPIKeyFile
+	default:
+		return ""
+	}
+}
+
 // Save persists a secret to the keyring, falling back to a 0600 file only when
 // the keyring is disabled or cannot take the write.
 //
@@ -47,7 +59,10 @@ func (s *Store) Save(ctx context.Context, kind Kind, secret string) error {
 		// entry cannot be cleared here. The file is authoritative while the
 		// keyring stays off; an entry stored there earlier is left alone and can
 		// resurface if the keyring is switched back on.
-		return s.writeFallback(kind, trimmed)
+		if err := s.writeFallback(kind, trimmed); err != nil {
+			return err
+		}
+		return s.clearLegacy(kind)
 	}
 
 	// Clear the fallback before anything else. If it cannot be removed the save
@@ -58,7 +73,7 @@ func (s *Store) Save(ctx context.Context, kind Kind, secret string) error {
 		return err
 	}
 	if s.keyring.Set(ServiceName, string(kind), trimmed) == nil {
-		return nil
+		return s.clearLegacy(kind)
 	}
 
 	// The keyring could not take the write, so the file is authoritative. It
@@ -67,7 +82,29 @@ func (s *Store) Save(ctx context.Context, kind Kind, secret string) error {
 	if err := s.writeFallback(kind, trimmed); err != nil {
 		return err
 	}
-	return s.clearStaleKeyring(kind)
+	if err := s.clearStaleKeyring(kind); err != nil {
+		return err
+	}
+	return s.clearLegacy(kind)
+}
+
+// clearLegacy removes a superseded credential from the previous locations once
+// the current one holds it, so it cannot resurface if the current location is
+// later removed. The keyring delete is best effort: the keyring may be disabled
+// or unreachable, and the current location already wins resolution. A previous
+// fallback file that cannot be removed is reported.
+func (s *Store) clearLegacy(kind Kind) error {
+	if s.keyring != nil {
+		_ = s.keyring.Delete(ServiceNameLegacy, string(kind))
+	}
+	path := s.legacyPathFor(kind)
+	if path == "" {
+		return nil
+	}
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("credentials: remove superseded fallback %s: %w", path, err)
+	}
+	return nil
 }
 
 // removeFallback deletes the fallback file so a value replaced in the keyring
@@ -123,20 +160,25 @@ func writeSecretFile(path, secret string) error {
 	return nil
 }
 
-// Logout removes only this provider's keyring entries and fallback files.
+// Logout removes only this provider's keyring entries and fallback files, from
+// both the current and the previous namespaces. It attempts the keyring
+// whenever a handle exists, even when the `keyring` preference is disabled, so
+// flipping that setting cannot strand a stored credential.
 func (s *Store) Logout(ctx context.Context) error {
 	var failures []error
 
-	if s.keyringEnabled {
+	if s.keyring != nil {
 		for _, kind := range []Kind{KindManagement, KindAPIKey} {
-			err := s.keyring.Delete(ServiceName, string(kind))
-			if err != nil && !errors.Is(err, ErrKeyringUnavailable) {
-				failures = append(failures, fmt.Errorf("credentials: remove %s from keyring: %w", kind, err))
+			for _, service := range []string{ServiceName, ServiceNameLegacy} {
+				err := s.keyring.Delete(service, string(kind))
+				if err != nil && !errors.Is(err, ErrKeyringUnavailable) {
+					failures = append(failures, fmt.Errorf("credentials: remove %s from keyring: %w", kind, err))
+				}
 			}
 		}
 	}
 
-	for _, path := range []string{s.managementTokenFile, s.apiKeyFile} {
+	for _, path := range []string{s.managementTokenFile, s.apiKeyFile, s.legacyManagementTokenFile, s.legacyAPIKeyFile} {
 		if path == "" {
 			continue
 		}

@@ -7,18 +7,35 @@ import (
 	"strings"
 )
 
-// Paths holds the resolved locations Kimiburn reads and writes.
+// Paths holds the resolved locations the Kimi Code provider reads and writes.
 type Paths struct {
 	ConfigDir  string
 	ConfigFile string
 	CacheDir   string
 	CacheFile  string
+
+	// LegacyConfigDir is the directory an earlier release used. It is read only
+	// as a fallback so an existing configuration and credential keep working
+	// after the rename; nothing is ever written there.
+	LegacyConfigDir string
 }
 
 // TokenFile is the permission-restricted fallback for the Kimi Code token. It
 // is used only when the environment and OS keyring do not supply one.
 func (p Paths) TokenFile() string {
 	return filepath.Join(p.ConfigDir, "token")
+}
+
+// LegacyConfigFile is the previous configuration file. It is consulted only
+// when the current file is absent.
+func (p Paths) LegacyConfigFile() string {
+	return filepath.Join(p.LegacyConfigDir, "config.yaml")
+}
+
+// LegacyTokenFile is the previous fallback token file. It is consulted only
+// after the current keyring and file both come up empty.
+func (p Paths) LegacyTokenFile() string {
+	return filepath.Join(p.LegacyConfigDir, "token")
 }
 
 // DefaultPaths resolves platform-appropriate directories through the standard
@@ -36,8 +53,9 @@ func DefaultPaths() (Paths, error) {
 	}
 
 	p := Paths{
-		ConfigDir: filepath.Join(configDir, "kimiburn"),
-		CacheDir:  filepath.Join(cacheDir, "kimiburn"),
+		ConfigDir:       filepath.Join(configDir, "burnblocks", "kimi"),
+		CacheDir:        filepath.Join(cacheDir, "burnblocks", "kimi"),
+		LegacyConfigDir: filepath.Join(configDir, "kimiburn"),
 	}
 	p.ConfigFile = filepath.Join(p.ConfigDir, "config.yaml")
 	p.CacheFile = filepath.Join(p.CacheDir, "state.json")

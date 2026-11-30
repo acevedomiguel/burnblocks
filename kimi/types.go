@@ -41,7 +41,7 @@ type StoredState = domain.StoredState
 // Warning is a stable section and a redacted human-readable message.
 type Warning = domain.Warning
 
-// Config is Kimiburn's non-secret configuration vocabulary.
+// Config is the non-secret Kimi Code configuration vocabulary.
 type Config = config.Config
 
 // APIError safely classifies a failed provider read without containing response

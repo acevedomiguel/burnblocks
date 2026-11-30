@@ -137,11 +137,20 @@ func TestPathsUseUserDirs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DefaultPaths: %v", err)
 	}
-	if !strings.HasSuffix(p.ConfigFile, filepath.Join("routeburn", "config.yaml")) {
+	if !strings.HasSuffix(p.ConfigFile, filepath.Join("burnblocks", "openrouter", "config.yaml")) {
 		t.Errorf("config file = %q", p.ConfigFile)
 	}
-	if !strings.HasSuffix(p.CacheFile, filepath.Join("routeburn", "snapshot.json")) {
+	if !strings.HasSuffix(p.CacheFile, filepath.Join("burnblocks", "openrouter", "snapshot.json")) {
 		t.Errorf("cache file = %q", p.CacheFile)
+	}
+	if !strings.HasSuffix(p.LegacyConfigDir, "routeburn") {
+		t.Errorf("legacy config dir = %q", p.LegacyConfigDir)
+	}
+	if got, want := p.LegacyManagementTokenFile(), filepath.Join(p.LegacyConfigDir, "management-token"); got != want {
+		t.Errorf("legacy management token file = %q, want %q", got, want)
+	}
+	if got, want := p.LegacyAPIKeyFile(), filepath.Join(p.LegacyConfigDir, "api-key"); got != want {
+		t.Errorf("legacy api key file = %q, want %q", got, want)
 	}
 }
 

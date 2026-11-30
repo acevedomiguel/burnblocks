@@ -116,10 +116,11 @@ func TestResolutionFallsBackToRestrictedFile(t *testing.T) {
 	}
 }
 
-func TestResolutionUsesKeyringEntryKimiburnToken(t *testing.T) {
+// An entry under the previous keyring namespace keeps working after the rename.
+func TestResolutionFallsBackToTheLegacyKeyringEntry(t *testing.T) {
 	kr := newFakeKeyring()
 	s, _ := newStore(t, kr)
-	if err := kr.Set("kimiburn", "token", "keyring-token"); err != nil {
+	if err := kr.Set(ServiceNameLegacy, AccountName, "keyring-token"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -128,7 +129,7 @@ func TestResolutionUsesKeyringEntryKimiburnToken(t *testing.T) {
 		t.Fatalf("Resolve: %v", err)
 	}
 	if token != "keyring-token" {
-		t.Errorf("token = %q, want the kimiburn/token entry", token)
+		t.Errorf("token = %q, want the legacy keyring entry", token)
 	}
 	if _, err := kr.Get("routeburn", "management"); err == nil {
 		t.Error("resolution must never read another application's keyring entry")
@@ -169,7 +170,7 @@ func TestSavePrefersKeyring(t *testing.T) {
 	if err := s.Save(context.Background(), "new-token"); err != nil {
 		t.Fatalf("Save: %v", err)
 	}
-	if kr.values["kimiburn/token"] != "new-token" {
+	if kr.values[ServiceName+"/"+AccountName] != "new-token" {
 		t.Errorf("keyring = %v, want the saved token", kr.values)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "token")); !os.IsNotExist(err) {
@@ -286,10 +287,15 @@ func TestSaveTightensAnExistingLooseFile(t *testing.T) {
 	}
 }
 
-func TestLogoutRemovesOnlyKimiburnCredentialsAndKeepsCache(t *testing.T) {
+func TestLogoutRemovesOnlyProviderCredentialsAndKeepsCache(t *testing.T) {
 	kr := newFakeKeyring()
 	s, dir := newStore(t, kr)
+	legacyTokenPath := filepath.Join(dir, "legacy-token")
+	s.legacyTokenFile = legacyTokenPath
 	if err := kr.Set(ServiceName, AccountName, "token"); err != nil {
+		t.Fatal(err)
+	}
+	if err := kr.Set(ServiceNameLegacy, AccountName, "legacy-token"); err != nil {
 		t.Fatal(err)
 	}
 	if err := kr.Set("other-app", "token", "keep"); err != nil {
@@ -306,15 +312,24 @@ func TestLogoutRemovesOnlyKimiburnCredentialsAndKeepsCache(t *testing.T) {
 	if err := os.WriteFile(tokenPath, []byte("file-token"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(legacyTokenPath, []byte("legacy-file-token"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := s.Logout(context.Background()); err != nil {
 		t.Fatalf("Logout: %v", err)
 	}
 	if _, err := kr.Get(ServiceName, AccountName); err == nil {
-		t.Error("Logout must remove Kimiburn's keyring entry")
+		t.Error("Logout must remove the current keyring entry")
+	}
+	if _, err := kr.Get(ServiceNameLegacy, AccountName); err == nil {
+		t.Error("Logout must remove the legacy keyring entry")
 	}
 	if _, err := os.Stat(tokenPath); !os.IsNotExist(err) {
 		t.Errorf("Logout must remove the fallback token file: %v", err)
+	}
+	if _, err := os.Stat(legacyTokenPath); !os.IsNotExist(err) {
+		t.Errorf("Logout must remove the legacy fallback token file: %v", err)
 	}
 	if v, err := kr.Get("other-app", "token"); err != nil || v != "keep" {
 		t.Errorf("Logout must not touch another application's entry: %q err=%v", v, err)
@@ -495,7 +510,7 @@ func TestLogoutDeletesKeyringEntryEvenWhenDisabled(t *testing.T) {
 		t.Fatalf("Logout: %v", err)
 	}
 	if _, err := kr.Get(ServiceName, AccountName); err == nil {
-		t.Error("logout must clear Kimiburn's keyring entry even with the keyring disabled")
+		t.Error("logout must clear the keyring entry even with the keyring disabled")
 	}
 	if _, err := os.Stat(tokenPath); !os.IsNotExist(err) {
 		t.Errorf("logout must remove the fallback file: %v", err)
@@ -632,5 +647,110 @@ func TestResolveFallsBackToTheLegacyTokenVariable(t *testing.T) {
 	}
 	if got := store.EnvironmentToken(); got != "legacy-token" {
 		t.Errorf("EnvironmentToken = %q", got)
+	}
+}
+
+// The previous fallback token file keeps working after the rename.
+func TestResolveFallsBackToTheLegacyTokenFile(t *testing.T) {
+	dir := t.TempDir()
+	legacyPath := filepath.Join(dir, "legacy-token")
+	if err := os.WriteFile(legacyPath, []byte("legacy-file-token\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := NewStore(Options{
+		TokenFile:       filepath.Join(dir, "token"),
+		LegacyTokenFile: legacyPath,
+	})
+
+	token, err := s.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if token != "legacy-file-token" {
+		t.Errorf("token = %q, want the trimmed legacy file token", token)
+	}
+}
+
+// The current location wins over the previous one.
+func TestResolvePrefersTheCurrentKeyringOverTheLegacyEntry(t *testing.T) {
+	kr := newFakeKeyring()
+	dir := t.TempDir()
+	s := NewStore(Options{
+		Keyring:         kr,
+		TokenFile:       filepath.Join(dir, "token"),
+		LegacyTokenFile: filepath.Join(dir, "legacy-token"),
+		KeyringEnabled:  true,
+	})
+	if err := kr.Set(ServiceName, AccountName, "current"); err != nil {
+		t.Fatal(err)
+	}
+	if err := kr.Set(ServiceNameLegacy, AccountName, "legacy"); err != nil {
+		t.Fatal(err)
+	}
+
+	token, err := s.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if token != "current" {
+		t.Errorf("token = %q, want the current keyring entry", token)
+	}
+}
+
+// A save writes only the current location and clears the previous one, so a
+// replaced token cannot resurface there.
+func TestSaveClearsTheLegacyLocations(t *testing.T) {
+	kr := newFakeKeyring()
+	dir := t.TempDir()
+	legacyPath := filepath.Join(dir, "legacy-token")
+	s := NewStore(Options{
+		Keyring:         kr,
+		TokenFile:       filepath.Join(dir, "token"),
+		LegacyTokenFile: legacyPath,
+		KeyringEnabled:  true,
+	})
+	if err := kr.Set(ServiceNameLegacy, AccountName, "legacy-keyring"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacyPath, []byte("legacy-file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.Save(context.Background(), "new-token"); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	if _, err := kr.Get(ServiceNameLegacy, AccountName); err == nil {
+		t.Error("a save must clear the legacy keyring entry")
+	}
+	if _, err := os.Stat(legacyPath); !os.IsNotExist(err) {
+		t.Errorf("a save must clear the legacy fallback file: %v", err)
+	}
+	if kr.values[ServiceName+"/"+AccountName] != "new-token" {
+		t.Errorf("keyring = %v, want the new token", kr.values)
+	}
+}
+
+// A file save must write only the current file, never the previous one.
+func TestSaveWritesOnlyTheCurrentFile(t *testing.T) {
+	kr := newFakeKeyring()
+	kr.fail = true
+	dir := t.TempDir()
+	legacyPath := filepath.Join(dir, "legacy-token")
+	s := NewStore(Options{
+		Keyring:         kr,
+		TokenFile:       filepath.Join(dir, "token"),
+		LegacyTokenFile: legacyPath,
+		KeyringEnabled:  true,
+	})
+
+	if err := s.Save(context.Background(), "new-token"); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "token"))
+	if err != nil || string(raw) != "new-token" {
+		t.Errorf("current file = %q err=%v", raw, err)
+	}
+	if _, err := os.Stat(legacyPath); !os.IsNotExist(err) {
+		t.Errorf("a save must not write the legacy file: %v", err)
 	}
 }
