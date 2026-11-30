@@ -1,0 +1,68 @@
+site/favicon.svg
+  s_673e8e734bd1fd::t_d54513a49a0a8f 1-5
+assets-src/social-preview.html
+  s_673e8e734bd1fd::t_a0ca796c287d87 1-56
+tests/site/site.spec.mjs
+  s_673e8e734bd1fd::t_bc9884bd348002 41-148
+  s_673e8e734bd1fd::t_57848412b3c2e9 38-40
+  s_673e8e734bd1fd::t_aaa7facabd7e78 149-151
+site/sitemap.xml
+  s_673e8e734bd1fd::t_c5ee9d461f33e6 1-6
+site/robots.txt
+  s_673e8e734bd1fd::t_b5844672638e56 1-4
+assets-src/README.md
+  s_673e8e734bd1fd::t_cf6b2e1a74a712 1-36
+package.json
+  s_673e8e734bd1fd::t_149c0d06b1c3ab 14-18,21,24,30,32-35
+site/README.md
+  s_673e8e734bd1fd::t_ff6e4b48181dea 6-8
+  s_673e8e734bd1fd::t_a5e8b11031ecc8 1-5,9-30
+site/index.html
+  s_673e8e734bd1fd::t_dd5187cbd6323c 1-224
+.gitignore
+  s_673e8e734bd1fd::t_7c034318cf2c04 14-18
+README.md
+  s_673e8e734bd1fd::t_67a4dc524e0765 16-19
+site/404.html
+  s_673e8e734bd1fd::t_0c39ef58293ca3 1-44
+.github/workflows/pages.yml
+  s_673e8e734bd1fd::t_6ea9dafbaa2c91 1-60
+.github/workflows/site-check.yml
+  s_673e8e734bd1fd::t_f3aea0871411ba 1-70
+.htmlvalidate.json
+  s_673e8e734bd1fd::t_eb0ba0eb970f5b 1-9
+package-lock.json
+  s_673e8e734bd1fd::t_01e5d3dda28957 11,14,20,22-25,80-95,420-423,426-428,431-434,438-441,444-447,451,454-457,461-463,466-469,473-474,477-480,482-485,487-490,493-494,497-500,504,507-513,515-528,530-536,538-550,553-556,558-562,564,567,569-570,573-579,581-588,590-596,598-604,607-613,615-624,627-633,635-644,647-653,655-664,667-673,675-684,687-693,695-704,707-713,715-1718,1722-1737,1739-1743,1746-1758,2362-2492,2548-2557,2609-2636,2713-2743,2758-2770,2784-2799,2833-2881,3122-3141,3326-3414,3416,3418,3424-3427,3429,3431,3434-3437,3439,3454-3498,3523-3536,3928-3945,4015-4075,4116-4122,4218-4230,4238-4253,4264-4311,4335-4347,4374-4386,4438-4454,4526-4602,4703-4712,4766-4772,4817-4834,4837,4850-4876,6965-7022,7231-7257,7312-7353,7377-7400,7426-7450,7584-7606,7695-7757,7900-7906,7963-7977,8080-8096,8236-8242,8328-8344,8371-8377,8401-8407,8418-8424,8529-8542,8634-8701,8795-8804
+playwright.config.js
+  s_673e8e734bd1fd::t_59c6f9d8431220 1-16
+scripts/build-site-images.mjs
+  s_673e8e734bd1fd::t_07e9f68edb5ef2 1-20
+scripts/capture-social-preview.mjs
+  s_673e8e734bd1fd::t_ba13b2822e5851 1-13
+scripts/lighthouse-site.mjs
+  s_673e8e734bd1fd::t_da9ed7287c1d71 1-45
+site/assets/css/site.css
+  s_673e8e734bd1fd::t_9c3e5c21d2539a 1-480
+site/assets/js/site.js
+  s_673e8e734bd1fd::t_fc8f2f4e2e52cd 1-35
+tests/site/check-links.mjs
+  s_673e8e734bd1fd::t_b3131df199096f 1-107
+tests/site/serve.mjs
+  s_673e8e734bd1fd::t_00123f72c89002 1-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "579edccd9f3dbfab3d89a7b8d6f882e6e56a50c9",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
