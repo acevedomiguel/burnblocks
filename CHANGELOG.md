@@ -1,3 +1,9 @@
+## [1.10.1](https://github.com/acevedomiguel/burnblocks/compare/v1.10.0...v1.10.1) (2026-11-30)
+
+### Bug Fixes
+
+* send a generic user agent from every provider ([c35d995](https://github.com/acevedomiguel/burnblocks/commit/c35d995ddef1143237198bbe0e7db3111eec4d45))
+
 ## [1.10.0](https://github.com/acevedomiguel/burnblocks/compare/v1.9.0...v1.10.0) (2026-11-30)
 
 ### Features
