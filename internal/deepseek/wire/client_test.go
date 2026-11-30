@@ -47,6 +47,9 @@ func handlerFunc(t *testing.T, body string, status int, count *int32) *httptest.
 		if got := r.Header.Get("Authorization"); got != "Bearer sk-synthetic-key" {
 			t.Errorf("Authorization = %q", got)
 		}
+		if got := r.Header.Get("User-Agent"); !strings.HasPrefix(got, "BurnBlocks/") {
+			t.Errorf("User-Agent = %q", got)
+		}
 		if got := r.URL.Path; got != endpointPath {
 			t.Errorf("path = %q, want %q", got, endpointPath)
 		}

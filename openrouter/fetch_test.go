@@ -55,7 +55,7 @@ func TestNewClientDelegatesOptions(t *testing.T) {
 			if got := r.Header.Get("Authorization"); got != "Bearer synthetic-management" {
 				t.Errorf("management authorization = %q", got)
 			}
-			if got := r.Header.Get("User-Agent"); got != "RouteBurn/test" {
+			if got := r.Header.Get("User-Agent"); got != "BurnBlocks/test" {
 				t.Errorf("user agent = %q", got)
 			}
 			fmt.Fprint(w, `{"data":{"total_credits":100,"total_usage":57.9}}`)

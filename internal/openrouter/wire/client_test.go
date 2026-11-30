@@ -48,7 +48,7 @@ func TestFetchCreditsMapsResponse(t *testing.T) {
 		if got := r.Header.Get("Authorization"); got != "Bearer mgmt-test-key" {
 			t.Errorf("authorization = %q", got)
 		}
-		if got := r.Header.Get("User-Agent"); !strings.HasPrefix(got, "RouteBurn/") {
+		if got := r.Header.Get("User-Agent"); !strings.HasPrefix(got, "BurnBlocks/") {
 			t.Errorf("user agent = %q", got)
 		}
 		io.WriteString(w, `{"data":{"total_credits":100.5,"total_usage":25.75}}`)

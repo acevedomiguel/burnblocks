@@ -66,7 +66,7 @@ func WithHTTPClient(h *http.Client) Option {
 
 // WithVersion sets the User-Agent version component.
 func WithVersion(v string) Option {
-	return func(c *Client) { c.userAgent = "RouteBurn/" + v }
+	return func(c *Client) { c.userAgent = "BurnBlocks/" + v }
 }
 
 // WithSleep replaces the backoff sleeper so tests stay fast.
@@ -84,7 +84,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	c := &Client{
 		baseURL:   DefaultBaseURL,
 		http:      &http.Client{Timeout: defaultTimeout},
-		userAgent: "RouteBurn/dev",
+		userAgent: "BurnBlocks/dev",
 		sleep:     time.Sleep,
 		now:       time.Now,
 	}
