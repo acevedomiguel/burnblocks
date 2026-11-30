@@ -51,8 +51,8 @@ type Options struct {
 }
 
 // Store resolves and persists the Kimi Code token. Only Kimiburn's own
-// surfaces are consulted: KIMI_TOKEN, the keyring entry
-// kimiburn/token, and the restricted fallback file.
+// surfaces are consulted: KIMI_TOKEN, the OS keyring entry, and the restricted
+// fallback file.
 type Store struct {
 	keyring        Keyring
 	tokenFile      string

@@ -25,7 +25,8 @@ const (
 	KindAPIKey     Kind = "api-key"
 )
 
-// ServiceName is the keyring service namespace owned by RouteBurn.
+// ServiceName is the keyring service namespace. It is kept as it is, because a
+// stored credential lives under this name.
 const ServiceName = "routeburn"
 
 // Environment variables the CLI reads credentials from. The generic name wins

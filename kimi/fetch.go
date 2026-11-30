@@ -9,7 +9,7 @@ import (
 )
 
 // ErrMissingSource rejects a fetch without a usage source.
-var ErrMissingSource = errors.New("kimiburn: usage source is required")
+var ErrMissingSource = errors.New("kimi: usage source is required")
 
 // BuildSnapshot derives a snapshot from one successful reading and folds the
 // reading into state. It is the normalization and runway step shared by Fetch

@@ -15,7 +15,7 @@ const openRouterTimeout = 60 * time.Second
 
 // runOpenRouter performs one read-only OpenRouter status check. It keeps the
 // schema-2 JSON, the aggregate-only cache, and the management/regular key
-// separation of the RouteBurn application, but starts no interactive UI.
+// separation, but starts no interactive UI.
 func runOpenRouter(args []string, stdout, stderr io.Writer, d deps) int {
 	opts, err := parseOptions("openrouter", args)
 	if err != nil {

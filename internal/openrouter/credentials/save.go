@@ -123,7 +123,7 @@ func writeSecretFile(path, secret string) error {
 	return nil
 }
 
-// Logout removes only RouteBurn-owned keyring entries and fallback files.
+// Logout removes only this provider's keyring entries and fallback files.
 func (s *Store) Logout(ctx context.Context) error {
 	var failures []error
 

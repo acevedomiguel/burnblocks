@@ -311,8 +311,8 @@ func FormatInterval(d time.Duration) string {
 	return d.String()
 }
 
-// configHeader is the first line of every file Kimiburn writes.
-const configHeader = "# Kimiburn configuration. Credentials are never stored here.\n"
+// configHeader is the first line of every file the provider writes.
+const configHeader = "# Kimi Code configuration. Credentials are never stored here.\n"
 
 // sampleYAML is the first-run configuration written by WriteSample.
 var sampleYAML = configHeader + strings.Join([]string{

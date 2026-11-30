@@ -12,7 +12,7 @@ import (
 // Configuration vocabulary. Callers pass an explicit environment map and file
 // list; nothing is read implicitly.
 type (
-	// Config is RouteBurn's non-secret configuration.
+	// Config is the non-secret OpenRouter configuration.
 	Config = config.Config
 	// Overrides are explicit CLI flags, which win over the file and environment.
 	Overrides = config.Overrides
@@ -48,11 +48,11 @@ func SaveRefreshInterval(path string, interval time.Duration) error {
 	return config.SaveRefreshInterval(path, interval)
 }
 
-// Credential vocabulary. RouteBurn owns exactly two secrets: the management key
+// Credential vocabulary. OpenRouter owns exactly two secrets: the management key
 // and the optional regular API key. They are never interchangeable.
 type (
 	// CredentialStore resolves and persists both credentials from
-	// RouteBurn-owned surfaces only.
+	// OpenRouter-owned surfaces only.
 	CredentialStore = credentials.Store
 	// CredentialOptions configures a CredentialStore.
 	CredentialOptions = credentials.Options
