@@ -47,6 +47,8 @@
       <a class="button button-primary" href="#install">Install the CLI</a>
       <a class="button button-secondary" href="https://github.com/acevedomiguel/burnblocks">View on GitHub</a>
     </p>
+    <p class="hero-try">Try it without credentials: <code>burnblocks demo</code> prints both reports on
+    synthetic data.</p>
     <p class="hero-try">Burn Blocks only reads data: no inference requests, no purchases, and it never
     creates, rotates, or revokes a credential.</p>
   </section>
@@ -57,16 +59,16 @@
       <div class="terminal-window">
         <div class="terminal-bar" aria-hidden="true">
           <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
-          <span class="terminal-title">burnblocks kimi &amp;&amp; burnblocks openrouter</span>
+          <span class="terminal-title">burnblocks demo</span>
         </div>
         <picture>
           <source srcset="assets/images/terminal-demo.avif" type="image/avif">
           <source srcset="assets/images/terminal-demo.webp" type="image/webp">
-          <img src="assets/images/terminal-demo.png" width="1308" height="1364"
+          <img src="assets/images/terminal-demo.png" width="700" height="670"
                alt="Two burnblocks reports in a terminal: the Kimi Code report lists the 5-hour quota with 25% used, its reset, and a three-hour runway, and marks the 7-day, monthly total and monthly code quotas as not reported; the OpenRouter report lists $87.50 remaining of $100.00 purchased, $3.00 spent over the last 30 days, and an 875-day runway.">
         </picture>
       </div>
-      <figcaption>Synthetic example data, no real account figures.</figcaption>
+      <figcaption>Captured from <code>burnblocks demo</code> — synthetic example data, no real account figures.</figcaption>
     </figure>
   </section>
 
@@ -96,7 +98,8 @@
     <p>Each subcommand performs one read-only check and prints a concise text report:</p>
     <div class="command">
       <pre tabindex="0"><code>burnblocks kimi
-burnblocks openrouter</code></pre>
+burnblocks openrouter
+burnblocks demo       # both reports on synthetic data</code></pre>
     </div>
     <p><code>--json</code> prints the provider's own versioned document instead: schema 1 for Kimi,
     schema 2 for OpenRouter. Neither form starts a terminal UI; JSON goes to stdout and diagnostics

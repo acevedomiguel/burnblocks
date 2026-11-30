@@ -35,6 +35,7 @@ const usage = `burnblocks reports Kimi Code and OpenRouter usage.
 Usage:
   burnblocks kimi [--json] [--config <path>] [--no-cache]
   burnblocks openrouter [--json] [--config <path>] [--no-cache]
+  burnblocks demo
   burnblocks --version
   burnblocks --help
 
@@ -45,6 +46,9 @@ Flags:
 
 Each provider keeps its own versioned JSON schema and its own unit: Kimi reports
 ratios and OpenRouter reports US dollars. Never total them together.
+
+demo prints both reports on synthetic data, with no credentials, configuration,
+cache, or network access.
 
 Exit codes:
   0 success   1 runtime or API failure   2 usage error   3 missing credentials
@@ -75,6 +79,8 @@ func runWithDeps(args []string, stdout, stderr io.Writer, d deps) int {
 		return runKimi(args[1:], stdout, stderr, d)
 	case "openrouter":
 		return runOpenRouter(args[1:], stdout, stderr, d)
+	case "demo":
+		return runDemo(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "burnblocks: unknown command %q\n\n%s", args[0], usage)
 		return exitUsage

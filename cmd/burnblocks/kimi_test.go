@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/acevedomiguel/burnblocks/internal/demo"
 	"github.com/acevedomiguel/burnblocks/kimi"
 )
 
@@ -55,15 +56,10 @@ func (m *memoryState) Save(state kimi.StoredState) error {
 
 func kimiNow() time.Time { return time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC) }
 
+// syntheticKimiReading is the fixture behind the examples and the
+// `burnblocks demo` command, so the documented output cannot drift.
 func syntheticKimiReading(now time.Time) kimi.UsageReading {
-	used := 0.25
-	reset := now.Add(4 * time.Hour)
-	return kimi.UsageReading{
-		ObservedAt: now,
-		Quotas: map[kimi.QuotaKey]kimi.QuotaReading{
-			kimi.QuotaLimit5h: {Source: kimi.SourceRatio, UsedRatio: &used, ResetAt: &reset},
-		},
-	}
+	return demo.KimiReading(now)
 }
 
 // kimiTestDeps builds hermetic dependencies: a synthetic token from the

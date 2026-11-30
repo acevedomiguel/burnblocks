@@ -4,27 +4,25 @@ Editable sources for the README screenshot and the images published under
 `site/assets/images/`. Nothing in this directory is deployed; only the
 generated outputs in `site/` ship.
 
-All imagery uses the in-process fakes in `cmd/burnblocks`: `fakeKimiSource`,
-`fakeOpenRouterAPI`, `syntheticKimiReading` and `exampleAnalytics`. Never
-capture a real account.
+All imagery comes from `burnblocks demo`, which prints the synthetic fixtures in
+`internal/demo`. Every value is invented: no credential, configuration, cache,
+or network access is involved. Never capture a real account.
 
 ## Terminal demo
 
-`burnblocks` has no `demo` subcommand, so the frame is produced by a throwaway
-Go test in `cmd/burnblocks` that runs `runWithDeps` with the fakes, captures the
-`burnblocks kimi` and `burnblocks openrouter` text reports, and writes them to
-one plain-text file. The test is deleted before committing; only the PNG lands in
-the repository. The values are the same synthetic ones the runnable examples
-assert: `25%` of the 5-hour quota, `$87.50` remaining of `$100.00`, `$3.00` over
-thirty days.
+```sh
+make build
+vhs assets-src/terminal-demo.tape   # writes assets-src/terminal-demo.png
+node scripts/build-site-images.mjs  # writes site/assets/images/terminal-demo.{avif,webp}
+```
 
-1. Render the frame with the throwaway test.
-2. Convert the plain text to a terminal-styled PNG.
-3. `node scripts/build-site-images.mjs` writes the deployed AVIF/WebP pair.
+The PNG is the README screenshot and the source for the deployed AVIF/WebP pair.
+VHS is a local-only tool (`brew install vhs`); CI never regenerates images.
 
-> Kimiburn, RouteBurn and DashBurn capture theirs with `vhs` against a `demo`
-> command. Adding `burnblocks demo` would make this capture reproducible the same
-> way, and is a separate follow-up.
+The fixtures are fixed, so a recapture stays meaningful: `25%` of the 5-hour
+quota, `$87.50` remaining of `$100.00`, `$3.00` over thirty days. The same
+fixtures back the runnable examples in `cmd/burnblocks`, so the documented output
+and the capture cannot drift.
 
 ## Social preview
 

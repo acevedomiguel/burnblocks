@@ -112,8 +112,8 @@ test('content contains no credential-like strings', async ({ page }) => {
 test('terminal preview has explicit dimensions and alt text', async ({ page }) => {
   await page.goto(BASE);
   const img = page.locator('.terminal-figure img');
-  await expect(img).toHaveAttribute('width', '1308');
-  await expect(img).toHaveAttribute('height', '1364');
+  await expect(img).toHaveAttribute('width', '700');
+  await expect(img).toHaveAttribute('height', '670');
   const alt = await img.getAttribute('alt');
   expect(alt?.length).toBeGreaterThan(40);
 });

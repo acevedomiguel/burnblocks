@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/acevedomiguel/burnblocks/internal/demo"
 	"github.com/acevedomiguel/burnblocks/kimi"
 	"github.com/acevedomiguel/burnblocks/openrouter"
 )
@@ -27,18 +28,10 @@ func exampleDir() (string, func()) {
 }
 
 // exampleAnalytics is six synthetic days of OpenRouter spend, used so the
-// example report and its runway are non-empty.
+// example report and its runway are non-empty. It is the same fixture the
+// `burnblocks demo` command prints, so the documented output cannot drift.
 func exampleAnalytics() []openrouter.AnalyticsRow {
-	rows := make([]openrouter.AnalyticsRow, 0, 6)
-	for i := 1; i <= 6; i++ {
-		rows = append(rows, openrouter.AnalyticsRow{
-			Day:          kimiNow().AddDate(0, 0, -i),
-			CreditSpend:  0.5,
-			Tokens:       250_000,
-			RequestCount: 12,
-		})
-	}
-	return rows
+	return demo.OpenRouterRows(kimiNow())
 }
 
 // mustOK runs one example command and fails the example with the diagnostic if
@@ -62,6 +55,7 @@ func Example_help() {
 	// Usage:
 	//   burnblocks kimi [--json] [--config <path>] [--no-cache]
 	//   burnblocks openrouter [--json] [--config <path>] [--no-cache]
+	//   burnblocks demo
 	//   burnblocks --version
 	//   burnblocks --help
 	//
@@ -72,6 +66,9 @@ func Example_help() {
 	//
 	// Each provider keeps its own versioned JSON schema and its own unit: Kimi reports
 	// ratios and OpenRouter reports US dollars. Never total them together.
+	//
+	// demo prints both reports on synthetic data, with no credentials, configuration,
+	// cache, or network access.
 	//
 	// Exit codes:
 	//   0 success   1 runtime or API failure   2 usage error   3 missing credentials
