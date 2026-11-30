@@ -602,3 +602,35 @@ func TestStoreNeverReadsForeignEnvironment(t *testing.T) {
 		t.Errorf("the supported environment variable must stay %s", EnvToken)
 	}
 }
+
+// The generic variable is the documented one, and the legacy name keeps working
+// so an existing setup does not break on upgrade.
+func TestResolvePrefersTheGenericTokenVariable(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{
+		EnvToken:       "generic-token",
+		EnvTokenLegacy: "legacy-token",
+	}})
+
+	token, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if token != "generic-token" {
+		t.Errorf("token = %q, want the generic variable to win", token)
+	}
+}
+
+func TestResolveFallsBackToTheLegacyTokenVariable(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{EnvTokenLegacy: "legacy-token"}})
+
+	token, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if token != "legacy-token" {
+		t.Errorf("token = %q, want the legacy variable to keep working", token)
+	}
+	if got := store.EnvironmentToken(); got != "legacy-token" {
+		t.Errorf("EnvironmentToken = %q", got)
+	}
+}

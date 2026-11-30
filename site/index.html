@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Burn Blocks — Go libraries and a CLI for usage and credits</title>
-<meta name="description" content="Burn Blocks is the shared home for the read-only Kimi Code, OpenRouter and DeepSeek engines behind Kimiburn, RouteBurn and DashBurn: usage, credits and estimated runway, with a burnblocks CLI.">
+<meta name="description" content="Burn Blocks is shared, read-only Go libraries and a CLI for Kimi Code, OpenRouter and DeepSeek usage, credits and estimated runway, and the engines behind the DashBurn terminal UI.">
 <link rel="canonical" href="https://acevedomiguel.github.io/burnblocks/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Burn Blocks — shared Go libraries and a CLI for usage, credits and runway">
@@ -41,8 +41,9 @@
   <section class="hero" id="top" aria-labelledby="hero-title">
     <h1 id="hero-title">One home for the usage engines behind the <span class="accent-warm">burn</span> tools.</h1>
     <p class="lede">Burn Blocks is shared, read-only Go libraries and a CLI for Kimi Code,
-    OpenRouter and DeepSeek usage, credits and estimated runway. Kimiburn, RouteBurn and
-    DashBurn keep their terminal UI and import these packages for everything else.</p>
+    OpenRouter and DeepSeek usage, credits and estimated runway.
+    <a href="https://acevedomiguel.github.io/dashburn/">DashBurn</a> is the terminal UI for these
+    packages.</p>
     <p class="hero-actions">
       <a class="button button-primary" href="#install">Install the CLI</a>
       <a class="button button-secondary" href="https://github.com/acevedomiguel/burnblocks">View on GitHub</a>
@@ -122,14 +123,6 @@ burnblocks kimi --no-cache    # run without reading or writing the local cache</
     support a ratio-based estimate, and a missing value is labelled rather than invented.</p>
   </section>
 
-  <section id="consumers" aria-labelledby="consumers-title">
-    <h2 id="consumers-title">Built on Burn Blocks</h2>
-    <p><a href="https://acevedomiguel.github.io/kimiburn/">Kimiburn</a> monitors Kimi Code membership
-    quotas in the terminal. <a href="https://acevedomiguel.github.io/routeburn/">RouteBurn</a> does the
-    same for OpenRouter credits. <a href="https://acevedomiguel.github.io/dashburn/">DashBurn</a> puts
-    both providers side by side on one screen. Each keeps its own UI and imports these packages for
-    the provider logic.</p>
-  </section>
 
   <section id="install" aria-labelledby="install-title">
     <h2 id="install-title">Installation</h2>
@@ -184,7 +177,7 @@ make build
 
     <h3>Is Burn Blocks an application?</h3>
     <p>No. It is a Go module: three provider packages plus a small CLI. For a terminal UI, use
-    Kimiburn, RouteBurn, or DashBurn, which are built on it.</p>
+    DashBurn, which is built on it.</p>
 
     <h3>Why are the Kimi and OpenRouter numbers never added together?</h3>
     <p>They are different units. Kimi reports ratios of a quota; OpenRouter reports US dollars of a

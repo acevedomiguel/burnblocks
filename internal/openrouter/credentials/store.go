@@ -28,11 +28,17 @@ const (
 // ServiceName is the keyring service namespace owned by RouteBurn.
 const ServiceName = "routeburn"
 
-// Environment variables RouteBurn reads credentials from.
+// Environment variables the CLI reads credentials from. The generic name wins
+// when both it and the legacy name are set; the legacy name keeps working so an
+// existing setup does not break on upgrade.
 const (
-	EnvManagementKey = "ROUTEBURN_MANAGEMENT_KEY"
-	EnvAPIKey        = "ROUTEBURN_API_KEY"
-	EnvOpenRouterKey = "OPENROUTER_API_KEY"
+	EnvManagementKey       = "OPENROUTER_MANAGEMENT_KEY"
+	EnvManagementKeyLegacy = "ROUTEBURN_MANAGEMENT_KEY"
+	EnvAPIKey              = "OPENROUTER_API_KEY"
+	EnvAPIKeyLegacy        = "ROUTEBURN_API_KEY"
+	// EnvOpenRouterKey is the standard OpenRouter variable, kept as an alias so
+	// callers that referenced it keep compiling.
+	EnvOpenRouterKey = EnvAPIKey
 )
 
 // Keyring is the subset of the go-keyring API that the store uses.
@@ -98,12 +104,30 @@ func (s *Store) lookupEnv(key string) string {
 	return strings.TrimSpace(os.Getenv(key))
 }
 
-// ManagementFromEnvironment reports whether ROUTEBURN_MANAGEMENT_KEY supplies
-// the management key. An environment credential wins over any stored value and
-// is never persisted, so an in-app replacement cannot take effect until it is
+// ManagementFromEnvironment reports whether the environment supplies the
+// management key. An environment credential wins over any stored value and is
+// never persisted, so an in-app replacement cannot take effect until it is
 // unset. It never returns the secret itself.
 func (s *Store) ManagementFromEnvironment() bool {
-	return s.lookupEnv(EnvManagementKey) != ""
+	return s.managementFromEnv() != ""
+}
+
+// managementFromEnv reads the generic variable first and falls back to the
+// legacy name.
+func (s *Store) managementFromEnv() string {
+	if v := s.lookupEnv(EnvManagementKey); v != "" {
+		return v
+	}
+	return s.lookupEnv(EnvManagementKeyLegacy)
+}
+
+// apiKeyFromEnv reads the generic variable first and falls back to the legacy
+// name.
+func (s *Store) apiKeyFromEnv() string {
+	if v := s.lookupEnv(EnvAPIKey); v != "" {
+		return v
+	}
+	return s.lookupEnv(EnvAPIKeyLegacy)
 }
 
 // Resolve returns every credential the process can use right now. A missing
@@ -112,14 +136,8 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 	var creds Creds
 
 	// Environment always wins and is never persisted.
-	creds.Management = s.lookupEnv(EnvManagementKey)
-	creds.APIKey = s.lookupEnv(EnvAPIKey)
-
-	// A single compatibility fallback for people who already export the
-	// standard OpenRouter variable. It can never satisfy the management slot.
-	if creds.APIKey == "" {
-		creds.APIKey = s.lookupEnv(EnvOpenRouterKey)
-	}
+	creds.Management = s.managementFromEnv()
+	creds.APIKey = s.apiKeyFromEnv()
 
 	management, err := s.load(ctx, KindManagement, s.managementTokenFile)
 	if err != nil {

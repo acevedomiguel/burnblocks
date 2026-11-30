@@ -271,5 +271,5 @@ func Example_missingCredentials() {
 
 	// Output:
 	// exit code: 3
-	// burnblocks: no Kimi Code token is configured. Set KIMIBURN_TOKEN or run `kimiburn setup`.
+	// burnblocks: no Kimi Code token is configured. Set KIMI_TOKEN to supply one.
 }

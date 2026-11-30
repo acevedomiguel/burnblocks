@@ -496,3 +496,32 @@ func TestFormatIntervalMatchesParseableSpellings(t *testing.T) {
 		}
 	}
 }
+
+// The generic variable is the documented one, and the legacy name keeps working
+// so an existing setup does not break on upgrade.
+func TestEnvGenericNameWinsOverTheLegacyName(t *testing.T) {
+	env := map[string]string{
+		"KIMI_THEME":        "light",
+		"KIMIBURN_THEME":    "dark",
+		"KIMI_BASE_URL":     DefaultBaseURL,
+		"KIMIBURN_BASE_URL": DefaultBaseURL,
+	}
+
+	cfg, err := Load(nil, env)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Theme != "light" {
+		t.Errorf("Theme = %q, want the generic variable to win", cfg.Theme)
+	}
+}
+
+func TestEnvLegacyNameStillApplies(t *testing.T) {
+	cfg, err := Load(nil, map[string]string{"KIMIBURN_THEME": "light", "KIMIBURN_BASE_URL": DefaultBaseURL})
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Theme != "light" {
+		t.Errorf("Theme = %q, want the legacy variable to keep working", cfg.Theme)
+	}
+}

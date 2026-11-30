@@ -50,7 +50,7 @@ func runOpenRouter(args []string, stdout, stderr io.Writer, d deps) int {
 		return exitFailure
 	}
 	if !creds.HasManagement() {
-		fmt.Fprintln(stderr, "burnblocks: no OpenRouter management key is configured. Set ROUTEBURN_MANAGEMENT_KEY or run `routeburn setup`.")
+		fmt.Fprintln(stderr, "burnblocks: no OpenRouter management key is configured. Set OPENROUTER_MANAGEMENT_KEY to supply one.")
 		return exitCredentials
 	}
 	redactor := openrouter.NewRedactor(creds.Management, creds.APIKey)

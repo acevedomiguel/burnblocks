@@ -147,27 +147,38 @@ func mergeEnv(cfg *Config, env map[string]string) error {
 		return nil
 	}
 
-	if v := strings.TrimSpace(env["ROUTEBURN_REFRESH_INTERVAL"]); v != "" {
+	if v := envVar(env, "OPENROUTER_REFRESH_INTERVAL", "ROUTEBURN_REFRESH_INTERVAL"); v != "" {
 		d, err := time.ParseDuration(v)
 		if err != nil {
-			return fmt.Errorf("config: ROUTEBURN_REFRESH_INTERVAL: %w", err)
+			return fmt.Errorf("config: OPENROUTER_REFRESH_INTERVAL: %w", err)
 		}
 		cfg.RefreshInterval = d
 	}
-	if v := strings.TrimSpace(env["ROUTEBURN_THEME"]); v != "" {
+	if v := envVar(env, "OPENROUTER_THEME", "ROUTEBURN_THEME"); v != "" {
 		cfg.Theme = v
 	}
-	if v := strings.TrimSpace(env["ROUTEBURN_COLOR"]); v != "" {
+	if v := envVar(env, "OPENROUTER_COLOR", "ROUTEBURN_COLOR"); v != "" {
 		cfg.Color = v
 	}
-	if v := strings.TrimSpace(env["ROUTEBURN_KEYRING"]); v != "" {
+	if v := envVar(env, "OPENROUTER_KEYRING", "ROUTEBURN_KEYRING"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			return fmt.Errorf("config: ROUTEBURN_KEYRING: %w", err)
+			return fmt.Errorf("config: OPENROUTER_KEYRING: %w", err)
 		}
 		cfg.Keyring = b
 	}
 	return nil
+}
+
+// envVar returns the first non-empty value among names, so a generic name wins
+// over its legacy alias.
+func envVar(env map[string]string, names ...string) string {
+	for _, name := range names {
+		if v := strings.TrimSpace(env[name]); v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 func mergeFlags(cfg *Config, flags Overrides) error {

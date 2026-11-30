@@ -545,3 +545,46 @@ func TestManagementFromEnvironment(t *testing.T) {
 		t.Error("OPENROUTER_API_KEY must not count as a management key")
 	}
 }
+
+// The generic variables are the documented ones, and the legacy names keep
+// working so an existing setup does not break on upgrade.
+func TestResolvePrefersTheGenericVariables(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{
+		EnvManagementKey:       "generic-management",
+		EnvManagementKeyLegacy: "legacy-management",
+		EnvAPIKey:              "generic-api",
+		EnvAPIKeyLegacy:        "legacy-api",
+	}})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if creds.Management != "generic-management" {
+		t.Errorf("management = %q, want the generic variable to win", creds.Management)
+	}
+	if creds.APIKey != "generic-api" {
+		t.Errorf("api key = %q, want the generic variable to win", creds.APIKey)
+	}
+}
+
+func TestResolveFallsBackToTheLegacyVariables(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{
+		EnvManagementKeyLegacy: "legacy-management",
+		EnvAPIKeyLegacy:        "legacy-api",
+	}})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	if creds.Management != "legacy-management" {
+		t.Errorf("management = %q, want the legacy variable to keep working", creds.Management)
+	}
+	if creds.APIKey != "legacy-api" {
+		t.Errorf("api key = %q, want the legacy variable to keep working", creds.APIKey)
+	}
+	if !store.ManagementFromEnvironment() {
+		t.Error("ManagementFromEnvironment must see the legacy variable")
+	}
+}

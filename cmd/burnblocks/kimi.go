@@ -48,7 +48,7 @@ func runKimi(args []string, stdout, stderr io.Writer, d deps) int {
 		return exitFailure
 	}
 	if token == "" {
-		fmt.Fprintln(stderr, "burnblocks: no Kimi Code token is configured. Set KIMIBURN_TOKEN or run `kimiburn setup`.")
+		fmt.Fprintln(stderr, "burnblocks: no Kimi Code token is configured. Set KIMI_TOKEN to supply one.")
 		return exitCredentials
 	}
 	redactor := kimi.NewRedactor(token, tokenStore.EnvironmentToken())

@@ -113,7 +113,7 @@ func (c Config) ColorsEnabled(noColor bool) bool {
 }
 
 // Load resolves configuration in the documented precedence order:
-// explicit flags, KIMIBURN_* environment variables, strict YAML file, built-in
+// explicit flags, KIMI_* environment variables, strict YAML file, built-in
 // defaults. Unknown YAML keys are errors, and the result is validated before it
 // is returned.
 func Load(paths []string, env map[string]string, flags ...Overrides) (Config, error) {
@@ -173,30 +173,41 @@ func mergeEnv(cfg *Config, env map[string]string) error {
 		return nil
 	}
 
-	if v := strings.TrimSpace(env["KIMIBURN_REFRESH_INTERVAL"]); v != "" {
+	if v := envVar(env, "KIMI_REFRESH_INTERVAL", "KIMIBURN_REFRESH_INTERVAL"); v != "" {
 		d, err := time.ParseDuration(v)
 		if err != nil {
-			return fmt.Errorf("config: KIMIBURN_REFRESH_INTERVAL: %w", err)
+			return fmt.Errorf("config: KIMI_REFRESH_INTERVAL: %w", err)
 		}
 		cfg.RefreshInterval = d
 	}
-	if v := strings.TrimSpace(env["KIMIBURN_BASE_URL"]); v != "" {
+	if v := envVar(env, "KIMI_BASE_URL", "KIMIBURN_BASE_URL"); v != "" {
 		cfg.BaseURL = v
 	}
-	if v := strings.TrimSpace(env["KIMIBURN_THEME"]); v != "" {
+	if v := envVar(env, "KIMI_THEME", "KIMIBURN_THEME"); v != "" {
 		cfg.Theme = v
 	}
-	if v := strings.TrimSpace(env["KIMIBURN_COLOR"]); v != "" {
+	if v := envVar(env, "KIMI_COLOR", "KIMIBURN_COLOR"); v != "" {
 		cfg.Color = v
 	}
-	if v := strings.TrimSpace(env["KIMIBURN_KEYRING"]); v != "" {
+	if v := envVar(env, "KIMI_KEYRING", "KIMIBURN_KEYRING"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			return fmt.Errorf("config: KIMIBURN_KEYRING: %w", err)
+			return fmt.Errorf("config: KIMI_KEYRING: %w", err)
 		}
 		cfg.Keyring = b
 	}
 	return nil
+}
+
+// envVar returns the first non-empty value among names, so a generic name wins
+// over its legacy alias.
+func envVar(env map[string]string, names ...string) string {
+	for _, name := range names {
+		if v := strings.TrimSpace(env[name]); v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 func mergeFlags(cfg *Config, flags Overrides) error {

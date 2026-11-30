@@ -75,9 +75,9 @@ const (
 	CredentialServiceName = credentials.ServiceName
 )
 
-// Environment variables consulted first, in this order. OPENROUTER_API_KEY is a
-// compatibility fallback for the regular key slot only and never satisfies the
-// management credential.
+// Environment variables consulted first, in this order. The generic name wins
+// over its legacy alias. A regular API key never satisfies the management
+// credential.
 const (
 	EnvManagementKey = credentials.EnvManagementKey
 	EnvAPIKey        = credentials.EnvAPIKey
