@@ -1,0 +1,19 @@
+go.mod
+  s_cef9cda111f269::t_dee3e116c228c8 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4816c2e7eb60a865d129fcb8bbfff281a76937ad",
+  "prompts": {},
+  "sessions": {
+    "s_cef9cda111f269": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dac6547bdffezK01ZHwmqOtrKg",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
