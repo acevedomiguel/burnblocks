@@ -1,0 +1,12 @@
+# Gitleaks findings reviewed and accepted (one fingerprint per line).
+#
+# All are synthetic values inside tests, never real credentials:
+# internal/deepseek/wire/client_test.go uses a fake sk- value to prove it is
+# dropped from serialized output, and internal/kimi/credentials/redact_test.go
+# is a test for the credential redactor, so it must contain fake credentials.
+
+9570211248b025016f22826113ecf99f5683941d:internal/deepseek/wire/client_test.go:generic-api-key:391
+3010d4042c3db093e2f90ba6f447385ff482e2a7:internal/kimi/credentials/redact_test.go:generic-api-key:10
+3010d4042c3db093e2f90ba6f447385ff482e2a7:internal/kimi/credentials/redact_test.go:generic-api-key:45
+3010d4042c3db093e2f90ba6f447385ff482e2a7:internal/kimi/credentials/redact_test.go:generic-api-key:46
+3010d4042c3db093e2f90ba6f447385ff482e2a7:internal/kimi/credentials/redact_test.go:generic-api-key:47
