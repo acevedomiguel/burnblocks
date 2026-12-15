@@ -184,7 +184,7 @@ jobs:
           curl -fsSL -o "$asset" "$url"
           mkdir -p unpacked
           if [ "$RUNNER_OS" = 'Windows' ]; then
-            unzip -q "$asset" -d unpacked
+            powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '$asset' -DestinationPath 'unpacked' -Force"
             ./unpacked/burnblocks.exe --version
             ./unpacked/burnblocks.exe --version | grep -q "burnblocks version ${VERSION}"
           else
