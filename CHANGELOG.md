@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/acevedomiguel/burnblocks/compare/v1.11.0...v1.11.1) (2026-12-15)
+
+### Bug Fixes
+
+* update go and repair windows release verification ([#22](https://github.com/acevedomiguel/burnblocks/issues/22)) ([4897ce9](https://github.com/acevedomiguel/burnblocks/commit/4897ce9eb4a81fbaaace8fce8df7b84379b6ed92))
+
 ## [1.11.0](https://github.com/acevedomiguel/burnblocks/compare/v1.10.1...v1.11.0) (2026-11-30)
 
 ### Features
