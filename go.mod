@@ -1,6 +1,6 @@
 module github.com/acevedomiguel/burnblocks
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/zalando/go-keyring v0.2.8
